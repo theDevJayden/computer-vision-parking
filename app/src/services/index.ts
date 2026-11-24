@@ -6,5 +6,5 @@ import { MockDetectionService } from './MockDetectionService';
 export type { DetectionResult, DetectionService, Frame, Spot } from './DetectionService';
 
 export function createDetectionService(): DetectionService {
-  return config.useMock ? new MockDetectionService() : new HttpDetectionService(config.apiBaseUrl);
+  return config.useMock ? new MockDetectionService({ realLayout: config.demoImage }) : new HttpDetectionService(config.apiBaseUrl);
 }

@@ -2,7 +2,7 @@ import { useEffect, useState, type RefObject } from 'react';
 import { AppState } from 'react-native';
 import type { CameraView } from 'expo-camera';
 import { config } from '../config';
-import { captureFrame, type CapturedFrame } from '../utils/captureFrame';
+import { captureFrame, demoFrame, type CapturedFrame } from '../utils/captureFrame';
 import type { DetectionResult, DetectionService } from '../services/DetectionService';
 
 export type ConnectionStatus = 'live' | 'reconnecting' | 'offline';
@@ -97,10 +97,10 @@ export function useDetectionLoop({ service, cameraRef, enabled }: Options) {
         controller.signal.addEventListener('abort', abortRequest, { once: true });
         try {
           const camera = cameraRef.current;
-          if (!camera) throw new Error('Camera not ready');
+          if (!camera && !config.demoImage) throw new Error('Camera not ready');
           const next = await withTimeout(
             (async () => {
-              const f = await captureFrame(camera);
+              const f = camera && !config.demoImage ? await captureFrame(camera) : await demoFrame();
               frame = f;
               // Timed out while the camera was busy: the outer cleanup already ran, so free this frame here.
               if (request.signal.aborted) {

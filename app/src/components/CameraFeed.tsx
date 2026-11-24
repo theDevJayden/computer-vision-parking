@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type ComponentRef, type RefObject } from 'react';
-import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { config } from '../config';
 import type { Spot } from '../services/DetectionService';
+import { DEMO_IMAGE } from '../utils/captureFrame';
 import { SpotOverlay } from './SpotOverlay';
 
 interface Props {
@@ -30,22 +32,57 @@ function isWebPreviewMirrored(container: unknown): boolean {
   return transform.startsWith('matrix(-1') || transform.includes('scaleX(-1)');
 }
 
-export function CameraFeed({
-  cameraRef,
-  onReadyChange,
-  spots,
-  frameSize,
-  stale = false,
-  selectedId = null,
-  onSelect = () => {},
-}: Props) {
+export function CameraFeed(props: Props) {
+  return config.demoImage ? <DemoFeed {...props} /> : <LiveFeed {...props} />;
+}
+
+type OverlayProps = Pick<Props, 'spots' | 'frameSize' | 'stale' | 'selectedId' | 'onSelect'>;
+
+/** Spot boxes plus the Hide/Show boxes toggle, drawn over either feed. */
+function Overlays({ spots, frameSize, stale = false, selectedId = null, onSelect = () => {} }: OverlayProps) {
+  const [showBoxes, setShowBoxes] = useState(true);
+  if (!spots || spots.length === 0) return null;
+  return (
+    <>
+      {showBoxes && frameSize && (
+        <SpotOverlay spots={spots} frameSize={frameSize} dimmed={stale} selectedId={selectedId} onSelect={onSelect} />
+      )}
+      <Pressable
+        accessibilityRole="switch"
+        accessibilityState={{ checked: showBoxes }}
+        accessibilityLabel="Show spot boxes"
+        onPress={() => setShowBoxes((v) => !v)}
+        style={styles.toggle}
+      >
+        <Text style={styles.toggleText}>{showBoxes ? 'Hide boxes' : 'Show boxes'}</Text>
+      </Pressable>
+    </>
+  );
+}
+
+/** Demo mode: the bundled lot photo stands in for the camera. Same cover crop as the camera preview. */
+function DemoFeed({ onReadyChange, ...overlay }: Props) {
+  useEffect(() => {
+    onReadyChange(true);
+  }, [onReadyChange]);
+  return (
+    <View style={StyleSheet.absoluteFill}>
+      <Image source={DEMO_IMAGE} style={styles.demoImage} resizeMode="cover" accessibilityLabel="Demo photo of the parking lot" />
+      <Overlays {...overlay} />
+      <View style={styles.demoBadge}>
+        <Text style={styles.demoBadgeText}>DEMO PHOTO</Text>
+      </View>
+    </View>
+  );
+}
+
+function LiveFeed({ cameraRef, onReadyChange, ...overlay }: Props) {
   const [permission, requestPermission, getPermission] = useCameraPermissions();
   const [mountError, setMountError] = useState<string | null>(null);
   const [noCamera, setNoCamera] = useState(false);
   const [ready, setReady] = useState(false);
   const [attempt, setAttempt] = useState(0); // bumping remounts CameraView
   const [unmirror, setUnmirror] = useState(false);
-  const [showBoxes, setShowBoxes] = useState(true);
   const containerRef = useRef<ComponentRef<typeof View>>(null);
 
   // Request on load (only when the OS/browser will still show a prompt).
@@ -147,20 +184,7 @@ export function CameraFeed({
           }}
         />
       </View>
-      {showBoxes && spots && spots.length > 0 && frameSize && (
-        <SpotOverlay spots={spots} frameSize={frameSize} dimmed={stale} selectedId={selectedId} onSelect={onSelect} />
-      )}
-      {spots && spots.length > 0 && (
-        <Pressable
-          accessibilityRole="switch"
-          accessibilityState={{ checked: showBoxes }}
-          accessibilityLabel="Show spot boxes"
-          onPress={() => setShowBoxes((v) => !v)}
-          style={styles.toggle}
-        >
-          <Text style={styles.toggleText}>{showBoxes ? 'Hide boxes' : 'Show boxes'}</Text>
-        </Pressable>
-      )}
+      <Overlays {...overlay} />
     </View>
   );
 }
@@ -174,5 +198,9 @@ const styles = StyleSheet.create({
   buttonText: { color: '#fff', fontWeight: '600', fontSize: 16 },
   unmirror: { transform: [{ scaleX: -1 }] },
   toggle: { position: 'absolute', top: 12, right: 12, backgroundColor: 'rgba(15,23,42,0.8)', borderRadius: 6, paddingHorizontal: 10, paddingVertical: 6 },
+  // Explicit size: with only absoluteFill, react-native-web sizes the image to the photo's own pixel size.
+  demoImage: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  demoBadge: { position: 'absolute', top: 12, left: 12, backgroundColor: 'rgba(15,23,42,0.8)', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 },
+  demoBadgeText: { color: '#fbbf24', fontSize: 11, fontWeight: '700', letterSpacing: 1 },
   toggleText: { color: '#e2e8f0', fontSize: 13, fontWeight: '600' },
 });
