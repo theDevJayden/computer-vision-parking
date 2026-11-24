@@ -28,6 +28,8 @@ npm install
 | `react`, `react-native` | UI |
 | `react-dom`, `react-native-web`, `@expo/metro-runtime` | Run the same code in the browser |
 | `expo-camera` | Camera preview, camera permission, and taking frames for detection |
+| `expo-image-manipulator` | Shrinks each frame to a small JPEG before upload |
+| `expo-file-system` | Deletes the temporary photo files on iOS/Android |
 | `expo-status-bar` | Status bar styling |
 | `typescript`, `@types/react` (dev) | Type checking |
 
@@ -58,6 +60,8 @@ The mock detection service is the default, so no server is needed. To change set
 | `EXPO_PUBLIC_API_BASE_URL` | empty | Model server base URL (`POST {url}/detect`) |
 | `EXPO_PUBLIC_FRAME_INTERVAL_MS` | `1000` | Wait between detections |
 | `EXPO_PUBLIC_STALE_TIMEOUT_MS` | `10000` | Show "Stale data" after this long without a result |
+| `EXPO_PUBLIC_REQUEST_TIMEOUT_MS` | `8000` | Give up on one capture + detect after this long |
+| `EXPO_PUBLIC_MAX_FRAME_WIDTH` | `640` | Frames are resized to this width before upload |
 
 ## Checks
 

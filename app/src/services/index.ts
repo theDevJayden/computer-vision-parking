@@ -3,7 +3,7 @@ import type { DetectionService } from './DetectionService';
 import { HttpDetectionService } from './HttpDetectionService';
 import { MockDetectionService } from './MockDetectionService';
 
-export type { DetectionResult, DetectionService, Spot } from './DetectionService';
+export type { DetectionResult, DetectionService, Frame, Spot } from './DetectionService';
 
 export function createDetectionService(): DetectionService {
   return config.useMock ? new MockDetectionService() : new HttpDetectionService(config.apiBaseUrl);

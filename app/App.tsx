@@ -16,7 +16,7 @@ export default function App() {
 
   const cameraRef = useRef<CameraView | null>(null);
   const [cameraReady, setCameraReady] = useState(false);
-  const { result, lastUpdated, connection, isStale, now } = useDetectionLoop({
+  const { result, frameSize, lastUpdated, lastError, connection, isStale, now } = useDetectionLoop({
     service,
     cameraRef,
     enabled: cameraReady,
@@ -26,7 +26,13 @@ export default function App() {
     <View style={[styles.root, { flexDirection: isWide ? 'row' : 'column' }]}>
       <StatusBar style="light" />
       <View style={isWide ? styles.feedWide : styles.feedNarrow}>
-        <CameraFeed cameraRef={cameraRef} onReadyChange={setCameraReady} />
+        <CameraFeed
+          cameraRef={cameraRef}
+          onReadyChange={setCameraReady}
+          spots={result?.spots}
+          frameSize={frameSize}
+          stale={isStale}
+        />
       </View>
       <View style={isWide ? styles.panelWide : styles.panelNarrow}>
         <DataPanel
@@ -35,6 +41,7 @@ export default function App() {
           lastUpdated={lastUpdated}
           now={now}
           isStale={isStale}
+          error={lastError}
         />
       </View>
     </View>
