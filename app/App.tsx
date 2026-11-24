@@ -3,8 +3,14 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import type { CameraView } from 'expo-camera';
 import { CameraFeed } from './src/components/CameraFeed';
+import { AlertBanner } from './src/components/AlertBanner';
 import { DataPanel } from './src/components/DataPanel';
+import { SignMode } from './src/components/SignMode';
+import { config } from './src/config';
 import { useDetectionLoop } from './src/hooks/useDetectionLoop';
+import { useLotAlerts } from './src/hooks/useLotAlerts';
+import { useOccupancyHistory } from './src/hooks/useOccupancyHistory';
+import { useSpotTimers } from './src/hooks/useSpotTimers';
 import { createDetectionService } from './src/services';
 
 const WIDE_BREAKPOINT = 768;
@@ -16,11 +22,16 @@ export default function App() {
 
   const cameraRef = useRef<CameraView | null>(null);
   const [cameraReady, setCameraReady] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [signMode, setSignMode] = useState(false);
   const { result, frameSize, lastUpdated, lastError, connection, isStale, now } = useDetectionLoop({
     service,
     cameraRef,
     enabled: cameraReady,
   });
+  const history = useOccupancyHistory(result, lastUpdated, config.useMock);
+  const since = useSpotTimers(result?.spots, lastUpdated);
+  const alert = useLotAlerts(result);
 
   return (
     <View style={[styles.root, { flexDirection: isWide ? 'row' : 'column' }]}>
@@ -32,6 +43,8 @@ export default function App() {
           spots={result?.spots}
           frameSize={frameSize}
           stale={isStale}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
         />
       </View>
       <View style={isWide ? styles.panelWide : styles.panelNarrow}>
@@ -42,8 +55,16 @@ export default function App() {
           now={now}
           isStale={isStale}
           error={lastError}
+          history={history}
+          historyIsDemo={config.useMock}
+          since={since}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          onOpenSign={() => setSignMode(true)}
         />
       </View>
+      <AlertBanner alert={alert} />
+      {signMode && <SignMode result={result} stale={isStale} onClose={() => setSignMode(false)} />}
     </View>
   );
 }
@@ -51,7 +72,7 @@ export default function App() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000' },
   feedWide: { flex: 3, backgroundColor: '#000' },
-  panelWide: { flex: 1 },
-  feedNarrow: { flex: 1, minHeight: 200, backgroundColor: '#000' },
-  panelNarrow: { minHeight: 280 },
+  panelWide: { flex: 1, minWidth: 300 },
+  feedNarrow: { flex: 1, minHeight: 220, backgroundColor: '#000' },
+  panelNarrow: { flex: 1, minHeight: 320 },
 });

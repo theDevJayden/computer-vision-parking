@@ -1,6 +1,8 @@
 # Parking Spot Monitor
 
-Single-screen Expo app (web, iOS, Android) that shows a live camera feed and how many parking spots are available. See [PRD.md](PRD.md) for the spec and [DECISIONS.md](DECISIONS.md) for choices made where the PRD was ambiguous.
+Single-screen Expo app (web, iOS, Android) that shows a live camera feed and how many parking spots are available.
+
+On the one screen: live feed with green/red spot boxes, available count and % full, free spots per hour today, per-zone summary, a spot list with how long each spot has been free or taken, a full-screen sign mode for an entrance screen, and a banner when the lot fills up or a spot opens. See [PRD.md](PRD.md) for the spec and [DECISIONS.md](DECISIONS.md) for choices made where the PRD was ambiguous.
 
 ## Prerequisites
 
