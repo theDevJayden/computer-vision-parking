@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentRef, type RefOb
 import { ActivityIndicator, Image, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { config } from '../config';
+import { colors, rounded } from '../theme';
 import type { Spot } from '../services/DetectionService';
 import { DEMO_IMAGE } from '../utils/captureFrame';
 import { SpotOverlay } from './SpotOverlay';
@@ -122,7 +123,7 @@ function LiveFeed({ cameraRef, onReadyChange, ...overlay }: Props) {
   if (!permission) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#fff" />
+        <ActivityIndicator color={colors.text} />
         <Text style={styles.body}>Checking camera access…</Text>
       </View>
     );
@@ -191,16 +192,16 @@ function LiveFeed({ cameraRef, onReadyChange, ...overlay }: Props) {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
-  title: { color: '#fff', fontSize: 20, fontWeight: '700', textAlign: 'center' },
-  body: { color: '#cbd5e1', fontSize: 15, textAlign: 'center', maxWidth: 420 },
-  button: { backgroundColor: '#2563eb', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 },
-  buttonSecondary: { backgroundColor: '#475569', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 },
-  buttonText: { color: '#fff', fontWeight: '600', fontSize: 16 },
+  title: { color: colors.text, fontSize: 20, fontWeight: '700', textAlign: 'center' },
+  body: { color: colors.textMuted, fontSize: 15, textAlign: 'center', maxWidth: 420 },
+  button: { backgroundColor: colors.primary, paddingHorizontal: 24, paddingVertical: 12, borderRadius: rounded.sm },
+  buttonSecondary: { backgroundColor: colors.surfaceRaised, paddingHorizontal: 24, paddingVertical: 12, borderRadius: rounded.sm },
+  buttonText: { color: colors.onPrimary, fontWeight: '600', fontSize: 16 },
   unmirror: { transform: [{ scaleX: -1 }] },
-  toggle: { position: 'absolute', top: 12, right: 12, backgroundColor: 'rgba(15,23,42,0.8)', borderRadius: 6, paddingHorizontal: 10, paddingVertical: 6 },
+  toggle: { position: 'absolute', top: 12, right: 12, backgroundColor: colors.overlayScrim, borderRadius: rounded.sm, paddingHorizontal: 10, paddingVertical: 6 },
   // Explicit size: with only absoluteFill, react-native-web sizes the image to the photo's own pixel size.
   demoImage: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
-  demoBadge: { position: 'absolute', top: 12, left: 12, backgroundColor: 'rgba(15,23,42,0.8)', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 },
-  demoBadgeText: { color: '#fbbf24', fontSize: 11, fontWeight: '700', letterSpacing: 1 },
-  toggleText: { color: '#e2e8f0', fontSize: 13, fontWeight: '600' },
+  demoBadge: { position: 'absolute', top: 12, left: 12, backgroundColor: colors.marking, borderRadius: rounded.none, paddingHorizontal: 8, paddingVertical: 4 },
+  demoBadgeText: { color: colors.onMarking, fontSize: 11, fontWeight: '700', letterSpacing: 1 },
+  toggleText: { color: colors.text, fontSize: 13, fontWeight: '600' },
 });

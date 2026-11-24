@@ -2,7 +2,7 @@
 
 **Status:** Draft, to be reviewed by Jayden
 **Base:** [PRD.md](PRD.md) v1. This draft lists only what changes. Everything not mentioned here stays as in PRD.md.
-**Details per change:** [DECISIONS.md](DECISIONS.md) items 14–32.
+**Details per change:** [DECISIONS.md](DECISIONS.md) items 14–34.
 
 ---
 
@@ -55,6 +55,10 @@ Based on the research doc "Riset Referensi Parking Spot Monitor" (similar open-s
 - With the mock, the boxes follow the 49 real bays in that photo (rows A–D), starting from what the photo shows.
 - Lets the group demo and review the UI without standing at the lot, and lets the model server be tested on a real frame.
 
+### 3.5 New visual design
+- The UI follows [DESIGN.md](DESIGN.md), "Lot Signage": dark asphalt, a blue P sign as the logo, yellow for selection like the painted bay lines, and big condensed sign numbers.
+- Every colour, font and spacing value comes from that file (mirrored in `app/src/theme.ts`).
+
 **Site:** a flat outdoor Binus parking lot filmed from the 3rd floor of a campus building with a phone. Zones are blocks or rows, not levels. The phone will be fixed in place, so bay positions only need setting once per camera position.
 
 ---
@@ -93,7 +97,7 @@ The HTTP contract does not change: `POST {API_BASE_URL}/detect`, multipart field
 | `EXPO_PUBLIC_MAX_FRAME_WIDTH` | `640` | Frames are resized to this width before upload |
 | `EXPO_PUBLIC_DEMO_IMAGE` | `false` | Use the bundled lot photo instead of the camera |
 
-New libraries (installed at the versions bundled with Expo SDK 58): `expo-image-manipulator`, `expo-file-system`, `expo-asset`.
+New libraries (installed at the versions bundled with Expo SDK 58): `expo-image-manipulator`, `expo-file-system`, `expo-asset`, `expo-font`, plus `@expo-google-fonts/barlow-condensed`.
 
 ---
 

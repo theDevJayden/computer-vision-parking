@@ -9,6 +9,7 @@ Read [PRD.md](PRD.md) before changing anything; log ambiguous choices in [DECISI
 ## Rules
 - Single screen in `app/App.tsx`. No router, login or extra screens (this overrides generic Expo Router advice).
 - UI depends only on the `DetectionService` interface (`app/src/services/`). Mock is the default (`EXPO_PUBLIC_USE_MOCK=true`).
+- UI follows [DESIGN.md](DESIGN.md) (tokens mirrored in `app/src/theme.ts`); no colours or fonts outside it.
 - Config only via `EXPO_PUBLIC_*` env vars (`app/src/config.ts`); no hardcoded URLs or keys.
 
 ## Expo notes

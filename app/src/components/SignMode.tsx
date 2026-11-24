@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { DetectionResult } from '../services/DetectionService';
+import { colors, rounded, type } from '../theme';
 import { LEVEL_COLOR, levelOf } from '../utils/level';
 
 interface Props {
@@ -11,7 +12,7 @@ interface Props {
 /** Full-screen sign for a screen at the entrance: one huge number, or FULL. Tap anywhere to close. */
 export function SignMode({ result, stale, onClose }: Props) {
   const level = result ? levelOf(result) : null;
-  const color = level ? LEVEL_COLOR[level] : '#64748b';
+  const color = level ? LEVEL_COLOR[level] : colors.textFaint;
   const full = level === 'full';
 
   return (
@@ -23,7 +24,9 @@ export function SignMode({ result, stale, onClose }: Props) {
         result ? (full ? 'Parking full. Tap to close sign mode' : `${result.available} spots free. Tap to close sign mode`) : 'Waiting for data. Tap to close sign mode'
       }
     >
-      <Text style={styles.label}>PARKING</Text>
+      <View style={styles.plate}>
+        <Text style={styles.plateP}>P</Text>
+      </View>
       {full ? (
         <Text style={[styles.full, { color }]} adjustsFontSizeToFit numberOfLines={1}>
           FULL
@@ -43,11 +46,34 @@ export function SignMode({ result, stale, onClose }: Props) {
 }
 
 const styles = StyleSheet.create({
-  root: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center', padding: 24, zIndex: 10 },
-  label: { color: '#e2e8f0', fontSize: 36, fontWeight: '800', letterSpacing: 6 },
-  number: { fontSize: 260, fontWeight: '900', lineHeight: 280 },
-  full: { fontSize: 200, fontWeight: '900', lineHeight: 220 },
+  root: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: colors.asphalt,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+    zIndex: 10,
+  },
+  plate: {
+    width: 96,
+    height: 96,
+    borderRadius: rounded.md,
+    backgroundColor: colors.primary,
+    borderWidth: 5,
+    borderColor: colors.onPrimary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  plateP: { ...type.display, fontSize: 76, lineHeight: 80, color: colors.onPrimary },
+  label: { ...type.label, fontSize: 40, letterSpacing: 8, color: colors.text },
+  number: { ...type.sign },
+  full: { ...type.sign, fontSize: 220, lineHeight: 220 },
   dim: { opacity: 0.4 },
-  stale: { color: '#fbbf24', fontSize: 20, fontWeight: '700', marginTop: 12 },
-  hint: { position: 'absolute', bottom: 20, color: '#475569', fontSize: 14 },
+  stale: { color: colors.low, fontSize: 20, fontWeight: '700', marginTop: 12 },
+  hint: { position: 'absolute', bottom: 20, color: colors.textFaint, fontSize: 14 },
 });

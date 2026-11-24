@@ -1,6 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Spot } from '../services/DetectionService';
 import type { SpotSince } from '../hooks/useSpotTimers';
+import { colors, rounded, spacing, type } from '../theme';
+import { SectionLabel } from './SectionLabel';
 
 interface Props {
   spots: Spot[];
@@ -37,7 +39,7 @@ export function SpotList({ spots, since, now, selectedId, onSelect }: Props) {
     <View style={styles.wrap}>
       {zones.size > 0 && (
         <>
-          <Text style={styles.title}>By zone</Text>
+          <SectionLabel>By zone</SectionLabel>
           <View style={styles.zones}>
             {[...zones.entries()]
               .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
@@ -56,7 +58,8 @@ export function SpotList({ spots, since, now, selectedId, onSelect }: Props) {
         </>
       )}
 
-      <Text style={styles.title}>Spots</Text>
+      <View style={styles.gap} />
+      <SectionLabel>Spots</SectionLabel>
       {sorted.map((s) => {
         const free = s.status === 'free';
         const selected = s.id === selectedId;
@@ -70,8 +73,10 @@ export function SpotList({ spots, since, now, selectedId, onSelect }: Props) {
             onPress={() => onSelect(selected ? null : s.id)}
             style={[styles.row, selected && styles.rowSelected]}
           >
+            <View style={styles.bay}>
+              <Text style={styles.bayText}>{s.id}</Text>
+            </View>
             <Text style={[styles.icon, free ? styles.free : styles.occupied]}>{free ? '✓' : '✕'}</Text>
-            <Text style={styles.id}>{s.id}</Text>
             <Text style={[styles.status, free ? styles.free : styles.occupied]}>{free ? 'Free' : 'Occupied'}</Text>
             <Text style={styles.time}>{t ? duration(now - t) : ''}</Text>
           </Pressable>
@@ -82,21 +87,38 @@ export function SpotList({ spots, since, now, selectedId, onSelect }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { width: '100%', gap: 4 },
-  title: { color: '#94a3b8', fontSize: 12, textTransform: 'uppercase', letterSpacing: 1, fontWeight: '600', marginTop: 8 },
-  zones: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  zone: { flexDirection: 'row', alignItems: 'baseline', gap: 4, backgroundColor: '#1e293b', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
-  zoneFull: { backgroundColor: '#3f1d1d' },
-  zoneName: { color: '#cbd5e1', fontWeight: '700', fontSize: 13 },
-  zoneFree: { color: '#4ade80', fontWeight: '800', fontSize: 18 },
-  zoneFreeFull: { color: '#f87171' },
-  zoneTotal: { color: '#64748b', fontSize: 12 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 6 },
-  rowSelected: { backgroundColor: '#1e3a8a' },
-  icon: { width: 16, textAlign: 'center', fontWeight: '800' },
-  id: { color: '#e2e8f0', fontWeight: '700', width: 40 },
+  wrap: { width: '100%', gap: spacing.xs },
+  gap: { height: spacing.sm },
+  zones: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: spacing.xs },
+  zone: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 6,
+    backgroundColor: colors.surfaceRaised,
+    borderRadius: rounded.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+  },
+  zoneFull: { backgroundColor: colors.occupiedFill },
+  zoneName: { ...type.title, fontSize: 18, color: colors.text },
+  zoneFree: { ...type.title, fontSize: 22, color: colors.free },
+  zoneFreeFull: { color: colors.occupied },
+  zoneTotal: { color: colors.textFaint, fontSize: 12 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 5,
+    paddingHorizontal: spacing.sm,
+    borderLeftWidth: 3,
+    borderLeftColor: 'transparent',
+  },
+  rowSelected: { borderLeftColor: colors.marking, backgroundColor: colors.surfaceRaised },
+  bay: { width: 44, paddingVertical: 2, backgroundColor: colors.asphalt, borderWidth: 1, borderColor: colors.line, alignItems: 'center' },
+  bayText: { ...type.data, color: colors.marking },
+  icon: { width: 14, textAlign: 'center', fontWeight: '800' },
   status: { flex: 1, fontSize: 14 },
-  free: { color: '#4ade80' },
-  occupied: { color: '#f87171' },
-  time: { color: '#94a3b8', fontSize: 13, fontVariant: ['tabular-nums'] },
+  free: { color: colors.free },
+  occupied: { color: colors.occupied },
+  time: { ...type.data, fontWeight: '400', color: colors.textMuted },
 });

@@ -1,5 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { HourStat } from '../hooks/useOccupancyHistory';
+import { colors } from '../theme';
+import { SectionLabel } from './SectionLabel';
 
 interface Props {
   stats: HourStat[];
@@ -30,10 +32,7 @@ export function HourlyChart({ stats, demo = false }: Props) {
 
   return (
     <View style={styles.wrap} accessible accessibilityLabel={`Free spots per hour. ${summary}`}>
-      <View style={styles.titleRow}>
-        <Text style={styles.title}>Free spots today</Text>
-        {demo && <Text style={styles.demo}>demo data</Text>}
-      </View>
+      <SectionLabel right={demo ? <Text style={styles.demo}>demo data</Text> : undefined}>Free spots today</SectionLabel>
       <View style={styles.chart}>
         {hours.map((h) => {
           const s = byHour.get(h);
@@ -64,16 +63,14 @@ export function HourlyChart({ stats, demo = false }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { width: '100%', gap: 6 },
-  titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title: { color: '#94a3b8', fontSize: 12, textTransform: 'uppercase', letterSpacing: 1, fontWeight: '600' },
-  demo: { color: '#64748b', fontSize: 11, fontStyle: 'italic' },
+  wrap: { width: '100%', gap: 8 },
+  demo: { color: colors.textFaint, fontSize: 11, fontStyle: 'italic' },
   chart: { flexDirection: 'row', alignItems: 'flex-end', height: 76, gap: 3 },
   col: { flex: 1, alignItems: 'center', gap: 2 },
   track: { width: '100%', height: 60, justifyContent: 'flex-end' },
-  bar: { width: '100%', backgroundColor: '#22c55e', borderTopLeftRadius: 2, borderTopRightRadius: 2, opacity: 0.75 },
-  barBusiest: { backgroundColor: '#f59e0b', opacity: 1 },
+  bar: { width: '100%', backgroundColor: colors.free, opacity: 0.7 },
+  barBusiest: { backgroundColor: colors.low, opacity: 1 },
   barNow: { opacity: 1 },
-  hour: { color: '#64748b', fontSize: 10, height: 12 },
-  summary: { color: '#cbd5e1', fontSize: 13 },
+  hour: { color: colors.textFaint, fontSize: 10, height: 12, fontVariant: ['tabular-nums'] },
+  summary: { color: colors.textMuted, fontSize: 13 },
 });

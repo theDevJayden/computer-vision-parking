@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
 import type { CameraView } from 'expo-camera';
 import { CameraFeed } from './src/components/CameraFeed';
 import { AlertBanner } from './src/components/AlertBanner';
@@ -12,6 +13,7 @@ import { useLotAlerts } from './src/hooks/useLotAlerts';
 import { useOccupancyHistory } from './src/hooks/useOccupancyHistory';
 import { useSpotTimers } from './src/hooks/useSpotTimers';
 import { createDetectionService } from './src/services';
+import { colors, fontSources } from './src/theme';
 
 const WIDE_BREAKPOINT = 768;
 const service = createDetectionService();
@@ -19,6 +21,8 @@ const service = createDetectionService();
 export default function App() {
   const { width } = useWindowDimensions();
   const isWide = width >= WIDE_BREAKPOINT;
+  // Sign-style font (DESIGN.md). Not awaited: text shows in the system font until it loads.
+  useFonts(fontSources);
 
   const cameraRef = useRef<CameraView | null>(null);
   const [cameraReady, setCameraReady] = useState(false);
@@ -70,9 +74,9 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#000' },
-  feedWide: { flex: 3, backgroundColor: '#000' },
-  panelWide: { flex: 1, minWidth: 300 },
-  feedNarrow: { flex: 1, minHeight: 220, backgroundColor: '#000' },
+  root: { flex: 1, backgroundColor: colors.asphalt },
+  feedWide: { flex: 3, backgroundColor: colors.asphalt },
+  panelWide: { flex: 1, minWidth: 300, borderLeftWidth: 1, borderLeftColor: colors.line },
+  feedNarrow: { flex: 1, minHeight: 220, backgroundColor: colors.asphalt },
   panelNarrow: { flex: 1, minHeight: 320 },
 });
