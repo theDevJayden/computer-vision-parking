@@ -52,6 +52,33 @@ Web notes:
 - The browser asks for camera access. Camera only works on `https://` or `http://localhost`, so use `localhost`, not your LAN IP.
 - If you denied access, click the camera icon in the address bar, allow it, then press **Try Again** in the app.
 
+## Build an Android APK
+
+The same code builds the phone app. An APK installs directly on Android without the Play Store. It needs a free Expo account and runs on Expo's servers (EAS Build).
+
+```
+npm install -g eas-cli
+eas login
+eas init                                   # first time only: links the project to your Expo account
+eas build -p android --profile demo        # mock + demo photo, no server needed
+```
+
+When the build finishes, EAS gives a link and a QR code. Open it on an Android phone to download and install the APK (allow "install unknown apps").
+
+Profiles in `app/eas.json`:
+
+| Profile | Output | Data |
+|---|---|---|
+| `demo` | APK | Mock + demo photo, works offline |
+| `preview` | APK | Real server. Set the variables first: `eas env:create --environment preview --name EXPO_PUBLIC_USE_MOCK --value false` and the same for `EXPO_PUBLIC_API_BASE_URL` |
+| `production` | AAB for the Play Store | Real server (`--environment production`) |
+
+Notes:
+- `.env` is not uploaded to EAS (it is gitignored), so build settings come from the profile or from EAS environment variables.
+- Release builds block plain `http://` by default on Android, so the model server must be on `https://`.
+- Play Store: a $25 developer account; new personal accounts must run a closed test (12 testers, 14 days) before a public release. App Store: $99 per year and Apple review, and iOS builds need that paid account. Until then, demo on iPhone with Expo Go.
+- The app id is `com.thedevjayden.parkingmonitor` (`app.json`). It cannot change after the first store upload.
+
 ## Configuration
 
 The mock detection service is the default, so no server is needed. To change settings, copy `app/.env.example` to `app/.env` (it is git-ignored) and edit it, then restart `npx expo start`.
