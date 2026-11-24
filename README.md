@@ -4,6 +4,18 @@ Single-screen Expo app (web, iOS, Android) that shows a live camera feed and how
 
 On the one screen: live feed with green/red spot boxes, available count and % full, free spots per hour today, per-zone summary, a spot list with how long each spot has been free or taken, a full-screen sign mode for an entrance screen, and a banner when the lot fills up or a spot opens. See [PRD.md](PRD.md) for the spec and [DECISIONS.md](DECISIONS.md) for choices made where the PRD was ambiguous.
 
+## Preview
+
+Demo mode (`EXPO_PUBLIC_DEMO_IMAGE=true`): a photo of the Binus outdoor lot taken from the 3rd floor, with the 49 real bays outlined. The look follows [DESIGN.md](DESIGN.md). Screenshots are from the web build in Chromium.
+
+![Desktop: feed with spot boxes and the data panel](docs/screenshots/desktop.jpg)
+
+| Phone | Phone, spot A6 selected | Sign mode |
+|---|---|---|
+| ![Phone layout](docs/screenshots/phone.jpg) | ![Zone summary and spot list with A6 selected](docs/screenshots/phone-spot-list.jpg) | ![Full-screen sign mode](docs/screenshots/sign-mode.jpg) |
+
+The counts in the screenshots come from the mock service, not a model. It starts from what the photo shows and flips one spot at a time, so one box can disagree with the photo.
+
 ## Prerequisites
 
 Install these yourself; they are not part of the repo:
