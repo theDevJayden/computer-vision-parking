@@ -16,6 +16,7 @@ function parseSpot(v: unknown, i: number): Spot | null {
     id: typeof s.id === 'string' || typeof s.id === 'number' ? String(s.id) : String(i),
     bbox: bbox as Spot['bbox'],
     status: s.status,
+    zone: typeof s.zone === 'string' && s.zone.trim() ? s.zone.trim() : undefined,
   };
 }
 

@@ -13,6 +13,8 @@ interface Props {
   frameSize?: { width: number; height: number } | null;
   /** Dim the boxes when the data is stale. */
   stale?: boolean;
+  selectedId?: string | null;
+  onSelect?: (id: string | null) => void;
 }
 
 /**
@@ -28,13 +30,22 @@ function isWebPreviewMirrored(container: unknown): boolean {
   return transform.startsWith('matrix(-1') || transform.includes('scaleX(-1)');
 }
 
-export function CameraFeed({ cameraRef, onReadyChange, spots, frameSize, stale = false }: Props) {
+export function CameraFeed({
+  cameraRef,
+  onReadyChange,
+  spots,
+  frameSize,
+  stale = false,
+  selectedId = null,
+  onSelect = () => {},
+}: Props) {
   const [permission, requestPermission, getPermission] = useCameraPermissions();
   const [mountError, setMountError] = useState<string | null>(null);
   const [noCamera, setNoCamera] = useState(false);
   const [ready, setReady] = useState(false);
   const [attempt, setAttempt] = useState(0); // bumping remounts CameraView
   const [unmirror, setUnmirror] = useState(false);
+  const [showBoxes, setShowBoxes] = useState(true);
   const containerRef = useRef<ComponentRef<typeof View>>(null);
 
   // Request on load (only when the OS/browser will still show a prompt).
@@ -136,7 +147,20 @@ export function CameraFeed({ cameraRef, onReadyChange, spots, frameSize, stale =
           }}
         />
       </View>
-      {spots && spots.length > 0 && frameSize && <SpotOverlay spots={spots} frameSize={frameSize} dimmed={stale} />}
+      {showBoxes && spots && spots.length > 0 && frameSize && (
+        <SpotOverlay spots={spots} frameSize={frameSize} dimmed={stale} selectedId={selectedId} onSelect={onSelect} />
+      )}
+      {spots && spots.length > 0 && (
+        <Pressable
+          accessibilityRole="switch"
+          accessibilityState={{ checked: showBoxes }}
+          accessibilityLabel="Show spot boxes"
+          onPress={() => setShowBoxes((v) => !v)}
+          style={styles.toggle}
+        >
+          <Text style={styles.toggleText}>{showBoxes ? 'Hide boxes' : 'Show boxes'}</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -149,4 +173,6 @@ const styles = StyleSheet.create({
   buttonSecondary: { backgroundColor: '#475569', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 },
   buttonText: { color: '#fff', fontWeight: '600', fontSize: 16 },
   unmirror: { transform: [{ scaleX: -1 }] },
+  toggle: { position: 'absolute', top: 12, right: 12, backgroundColor: 'rgba(15,23,42,0.8)', borderRadius: 6, paddingHorizontal: 10, paddingVertical: 6 },
+  toggleText: { color: '#e2e8f0', fontSize: 13, fontWeight: '600' },
 });

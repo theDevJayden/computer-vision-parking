@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import type { Spot } from '../services/DetectionService';
 
 interface Props {
@@ -7,13 +7,17 @@ interface Props {
   /** Size of the frame the boxes were computed on. */
   frameSize: { width: number; height: number };
   dimmed: boolean;
+  selectedId: string | null;
+  onSelect: (id: string | null) => void;
 }
 
 /**
- * Draws green/red boxes over the feed. Box coordinates are normalized to the uploaded frame,
- * and the preview fills its area like CSS `object-fit: cover`, so the same cover crop is applied here.
+ * Draws a box per spot over the feed. Free spots are filled green with a check so they stand out
+ * (and do not rely on colour alone); occupied spots are a thin red outline.
+ * Box coordinates are normalized to the uploaded frame, and the preview fills its area like
+ * CSS `object-fit: cover`, so the same cover crop is applied here.
  */
-export function SpotOverlay({ spots, frameSize, dimmed }: Props) {
+export function SpotOverlay({ spots, frameSize, dimmed, selectedId, onSelect }: Props) {
   const [view, setView] = useState({ width: 0, height: 0 });
   const onLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
@@ -31,7 +35,7 @@ export function SpotOverlay({ spots, frameSize, dimmed }: Props) {
     <View
       style={[StyleSheet.absoluteFill, dimmed && styles.dim]}
       onLayout={onLayout}
-      pointerEvents="none"
+      pointerEvents="box-none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
@@ -39,17 +43,26 @@ export function SpotOverlay({ spots, frameSize, dimmed }: Props) {
         spots.map((s) => {
           const [x, y, w, h] = s.bbox;
           const free = s.status === 'free';
+          const selected = s.id === selectedId;
+          const boxW = w * shownW;
           return (
-            <View
+            <Pressable
               key={s.id}
+              onPress={() => onSelect(selected ? null : s.id)}
               style={[
                 styles.box,
                 free ? styles.free : styles.occupied,
-                { left: offsetX + x * shownW, top: offsetY + y * shownH, width: w * shownW, height: h * shownH },
+                selected && styles.selected,
+                { left: offsetX + x * shownW, top: offsetY + y * shownH, width: boxW, height: h * shownH },
               ]}
             >
-              {w * shownW >= 28 && <Text style={styles.label}>{s.id}</Text>}
-            </View>
+              {boxW >= 28 && (
+                <Text style={styles.label} numberOfLines={1}>
+                  {free ? '✓ ' : ''}
+                  {s.id}
+                </Text>
+              )}
+            </Pressable>
           );
         })}
     </View>
@@ -57,9 +70,10 @@ export function SpotOverlay({ spots, frameSize, dimmed }: Props) {
 }
 
 const styles = StyleSheet.create({
-  box: { position: 'absolute', borderWidth: 2, borderRadius: 3 },
-  free: { borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.18)' },
-  occupied: { borderColor: '#ef4444', backgroundColor: 'rgba(239,68,68,0.18)' },
+  box: { position: 'absolute', borderRadius: 3 },
+  free: { borderWidth: 2, borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.35)' },
+  occupied: { borderWidth: 1, borderColor: 'rgba(239,68,68,0.8)' },
+  selected: { borderWidth: 3, borderColor: '#60a5fa', backgroundColor: 'rgba(96,165,250,0.35)' },
   label: { color: '#fff', fontSize: 10, fontWeight: '700', padding: 2, textShadowColor: '#000', textShadowRadius: 2 },
   dim: { opacity: 0.35 },
 });

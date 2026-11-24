@@ -3,6 +3,7 @@ import type { DetectionResult, DetectionService, Frame, Spot } from './Detection
 const COLS = 10;
 const ROWS = 4;
 const TOTAL = COLS * ROWS;
+const ZONES = ['A', 'B', 'C', 'D']; // one zone per row of the fake grid
 
 function abortError(): Error {
   const e = new Error('Aborted');
@@ -59,7 +60,8 @@ export class MockDetectionService implements DetectionService {
       occupied,
       available: TOTAL - occupied,
       spots: this.occupiedFlags.map((o, i) => ({
-        id: String(i + 1),
+        id: `${ZONES[Math.floor(i / COLS)]}${(i % COLS) + 1}`,
+        zone: ZONES[Math.floor(i / COLS)],
         bbox: spotBox(i),
         status: o ? 'occupied' : 'free',
       })),

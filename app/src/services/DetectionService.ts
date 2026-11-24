@@ -2,6 +2,7 @@ export interface Spot {
   id: string;
   bbox: [number, number, number, number]; // normalized 0-1: x, y, width, height
   status: 'free' | 'occupied';
+  zone?: string; // optional area name, e.g. "A" or "Level 1"
 }
 
 export interface DetectionResult {

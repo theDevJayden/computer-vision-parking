@@ -1,4 +1,4 @@
-# PRD Update v1.1 (draft): Reliability fixes and spot overlay
+# PRD Update v1.1 (draft): Reliability fixes, spot overlay and dashboard
 
 **Status:** Draft, to be reviewed by Jayden
 **Base:** [PRD.md](PRD.md) v1. This draft lists only what changes. Everything not mentioned here stays as in PRD.md.
@@ -36,6 +36,22 @@ Make the app safe to run for a long time against a real model server, and show *
 ### 3.2 Error reason in the data panel
 - While the status is Reconnecting or Offline, show the last error under the status, for example `Server error: HTTP 500`, `Timed out after 8s`, `EXPO_PUBLIC_API_BASE_URL is not set`.
 
+### 3.3 Dashboard features (added the same week)
+
+Based on the research doc "Riset Referensi Parking Spot Monitor" (similar open-source projects and commercial products).
+
+| Feature | What it does |
+|---|---|
+| Occupancy bar | `23 of 40 occupied · 58% full` under the big number |
+| Free spots today | Bars of average % free per hour for the last 12 hours; busiest hour highlighted |
+| By zone | Free / total per zone (`Spot.zone`, optional) |
+| Spot list | Every spot, free first, with how long it has been in its status; tap selects it on the feed too |
+| Sign mode | Full-screen number (or FULL) for a screen at the entrance; tap to close |
+| Alerts | Banner when the lot becomes full, and when a spot opens again (names the spot) |
+| Overlay | Free = filled green with a check, occupied = thin red outline, selected = blue; Hide boxes toggle |
+
+**Site:** a flat outdoor Binus parking lot filmed from the 3rd floor of a campus building with a phone. Zones are blocks or rows, not levels.
+
 ---
 
 ## 4. Interface change (replaces part of PRD section 6)
@@ -60,7 +76,7 @@ The HTTP contract does not change: `POST {API_BASE_URL}/detect`, multipart field
 **Reply rules (validated by the app):**
 - `total` and `available` are required non-negative numbers, and `available <= total`.
 - `occupied` is optional (defaults to `total - available`); `timestamp` is optional (defaults to the time of arrival).
-- `spots` is optional; entries without a 4-number `bbox` or with a `status` other than `free`/`occupied` are ignored.
+- `spots` is optional; each may carry an optional `zone` string. Entries without a 4-number `bbox` or with a `status` other than `free`/`occupied` are ignored.
 
 ---
 
@@ -82,6 +98,7 @@ New libraries (installed at the versions bundled with Expo SDK 58): `expo-image-
 - [x] A server that never answers shows Reconnecting, then Offline, with "Timed out", and the app recovers when the server comes back.
 - [x] HTTP 500 and invalid JSON show Offline with the reason, without `undefined` on screen.
 - [x] Boxes appear over the feed when `spots` are returned and line up in both wide and narrow layouts.
+- [x] Chart, zone summary, spot list, sign mode, selection and alerts work in mock mode and against a test server (web).
 - [ ] On a real iPhone and Android phone (Expo Go): the rear camera works, uploads arrive at the server as `image/jpeg` files, and app storage does not grow while running.
 
 Checked items were tested on web (Chromium, fake camera, local test server). The last item still needs a device.
