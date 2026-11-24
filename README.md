@@ -59,6 +59,7 @@ The mock detection service is the default, so no server is needed. To change set
 | Variable | Default | Meaning |
 |---|---|---|
 | `EXPO_PUBLIC_USE_MOCK` | `true` | `false` uses the real HTTP service |
+| `EXPO_PUBLIC_DEMO_IMAGE` | `false` | `true` shows a photo of the Binus lot instead of the camera; with the mock, boxes follow its real bays |
 | `EXPO_PUBLIC_API_BASE_URL` | empty | Model server base URL (`POST {url}/detect`) |
 | `EXPO_PUBLIC_FRAME_INTERVAL_MS` | `1000` | Wait between detections |
 | `EXPO_PUBLIC_STALE_TIMEOUT_MS` | `10000` | Show "Stale data" after this long without a result |

@@ -9,6 +9,8 @@ function num(value: string | undefined, fallback: number): number {
 export const config = {
   /** Mock service is the default until the real endpoint is confirmed. Set to "false" to use HTTP. */
   useMock: process.env.EXPO_PUBLIC_USE_MOCK !== 'false',
+  /** Show the bundled photo of the Binus lot instead of the camera (and, with the mock, its real bays). */
+  demoImage: process.env.EXPO_PUBLIC_DEMO_IMAGE === 'true',
   /** Base URL of the model server; POST {apiBaseUrl}/detect. */
   apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL ?? '',
   /** Wait between the end of one detection and the start of the next. */

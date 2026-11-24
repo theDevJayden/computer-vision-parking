@@ -2,7 +2,7 @@
 
 **Status:** Draft, to be reviewed by Jayden
 **Base:** [PRD.md](PRD.md) v1. This draft lists only what changes. Everything not mentioned here stays as in PRD.md.
-**Details per change:** [DECISIONS.md](DECISIONS.md) items 14–22.
+**Details per change:** [DECISIONS.md](DECISIONS.md) items 14–32.
 
 ---
 
@@ -50,7 +50,12 @@ Based on the research doc "Riset Referensi Parking Spot Monitor" (similar open-s
 | Alerts | Banner when the lot becomes full, and when a spot opens again (names the spot) |
 | Overlay | Free = filled green with a check, occupied = thin red outline, selected = blue; Hide boxes toggle |
 
-**Site:** a flat outdoor Binus parking lot filmed from the 3rd floor of a campus building with a phone. Zones are blocks or rows, not levels.
+### 3.4 Demo with the real lot photo
+- `EXPO_PUBLIC_DEMO_IMAGE=true` shows a photo of the Binus lot (from the 3rd floor) instead of the camera, and sends it as the frame.
+- With the mock, the boxes follow the 49 real bays in that photo (rows A–D), starting from what the photo shows.
+- Lets the group demo and review the UI without standing at the lot, and lets the model server be tested on a real frame.
+
+**Site:** a flat outdoor Binus parking lot filmed from the 3rd floor of a campus building with a phone. Zones are blocks or rows, not levels. The phone will be fixed in place, so bay positions only need setting once per camera position.
 
 ---
 
@@ -86,8 +91,9 @@ The HTTP contract does not change: `POST {API_BASE_URL}/detect`, multipart field
 |---|---|---|
 | `EXPO_PUBLIC_REQUEST_TIMEOUT_MS` | `8000` | Give up on one capture + detect after this long |
 | `EXPO_PUBLIC_MAX_FRAME_WIDTH` | `640` | Frames are resized to this width before upload |
+| `EXPO_PUBLIC_DEMO_IMAGE` | `false` | Use the bundled lot photo instead of the camera |
 
-New libraries (installed at the versions bundled with Expo SDK 58): `expo-image-manipulator`, `expo-file-system`.
+New libraries (installed at the versions bundled with Expo SDK 58): `expo-image-manipulator`, `expo-file-system`, `expo-asset`.
 
 ---
 
@@ -99,6 +105,7 @@ New libraries (installed at the versions bundled with Expo SDK 58): `expo-image-
 - [x] HTTP 500 and invalid JSON show Offline with the reason, without `undefined` on screen.
 - [x] Boxes appear over the feed when `spots` are returned and line up in both wide and narrow layouts.
 - [x] Chart, zone summary, spot list, sign mode, selection and alerts work in mock mode and against a test server (web).
+- [x] Demo photo mode: boxes line up with the real bays (wide and narrow), and the photo arrives at a test server as a 640 px JPEG.
 - [ ] On a real iPhone and Android phone (Expo Go): the rear camera works, uploads arrive at the server as `image/jpeg` files, and app storage does not grow while running.
 
 Checked items were tested on web (Chromium, fake camera, local test server). The last item still needs a device.
