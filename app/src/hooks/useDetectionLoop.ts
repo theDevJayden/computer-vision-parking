@@ -2,6 +2,7 @@ import { useEffect, useState, type RefObject } from 'react';
 import { AppState } from 'react-native';
 import type { CameraView } from 'expo-camera';
 import { config } from '../config';
+import { captureFrame, type CapturedFrame } from '../utils/captureFrame';
 import type { DetectionResult, DetectionService } from '../services/DetectionService';
 
 export type ConnectionStatus = 'live' | 'reconnecting' | 'offline';
@@ -11,6 +12,26 @@ interface Options {
   cameraRef: RefObject<CameraView | null>;
   /** True when the camera is mounted and ready to capture. */
   enabled: boolean;
+}
+
+/** Rejects after `ms`, so a hung camera or request cannot stall the loop forever. */
+function withTimeout<T>(promise: Promise<T>, ms: number, onTimeout: () => void): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => {
+      onTimeout();
+      reject(new Error(`Timed out after ${Math.round(ms / 1000)}s`));
+    }, ms);
+    promise.then(
+      (v) => {
+        clearTimeout(t);
+        resolve(v);
+      },
+      (e) => {
+        clearTimeout(t);
+        reject(e);
+      },
+    );
+  });
 }
 
 function sleep(ms: number, signal: AbortSignal): Promise<void> {
@@ -36,6 +57,8 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
 export function useDetectionLoop({ service, cameraRef, enabled }: Options) {
   const [result, setResult] = useState<DetectionResult | null>(null);
   const [lastUpdated, setLastUpdated] = useState<number | null>(null);
+  const [frameSize, setFrameSize] = useState<{ width: number; height: number } | null>(null);
+  const [lastError, setLastError] = useState<string | null>(null);
   const [connection, setConnection] = useState<ConnectionStatus>('offline');
   const [appActive, setAppActive] = useState(AppState.currentState === 'active');
   const [now, setNow] = useState(Date.now());
@@ -45,11 +68,13 @@ export function useDetectionLoop({ service, cameraRef, enabled }: Options) {
     return () => sub.remove();
   }, []);
 
-  // 1s ticker for "updated Ns ago" and stale detection.
+  // 1s ticker for "updated Ns ago" and stale detection (not needed while backgrounded).
   useEffect(() => {
+    if (!appActive) return;
+    setNow(Date.now());
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [appActive]);
 
   useEffect(() => {
     if (!enabled || !appActive) {
@@ -66,28 +91,45 @@ export function useDetectionLoop({ service, cameraRef, enabled }: Options) {
     (async () => {
       while (!cancelled) {
         let wait = config.frameIntervalMs;
+        let frame: CapturedFrame | null = null;
+        const request = new AbortController();
+        const abortRequest = () => request.abort();
+        controller.signal.addEventListener('abort', abortRequest, { once: true });
         try {
           const camera = cameraRef.current;
           if (!camera) throw new Error('Camera not ready');
-          const picture = await camera.takePictureAsync({
-            quality: 0.5,
-            skipProcessing: true,
-            shutterSound: false,
-          });
-          if (cancelled) break;
-          const blob = await (await fetch(picture.uri)).blob();
-          const next = await service.detect(blob, controller.signal);
+          const next = await withTimeout(
+            (async () => {
+              const f = await captureFrame(camera);
+              frame = f;
+              // Timed out while the camera was busy: the outer cleanup already ran, so free this frame here.
+              if (request.signal.aborted) {
+                f.dispose();
+                throw new Error('Aborted');
+              }
+              const detected = await service.detect(f, request.signal);
+              return { result: detected, size: { width: f.width, height: f.height } };
+            })(),
+            config.requestTimeoutMs,
+            abortRequest,
+          );
           if (cancelled) break;
           failures = 0;
-          setResult(next);
+          setResult(next.result);
+          setFrameSize(next.size);
           setLastUpdated(Date.now());
           setNow(Date.now());
+          setLastError(null);
           setConnection('live');
-        } catch {
+        } catch (e) {
           if (cancelled) break;
           failures += 1;
+          setLastError(e instanceof Error ? e.message : String(e));
           setConnection(failures >= config.offlineAfterFailures ? 'offline' : 'reconnecting');
           wait = Math.min(config.backoffMaxMs, config.backoffBaseMs * 2 ** (failures - 1));
+        } finally {
+          controller.signal.removeEventListener('abort', abortRequest);
+          (frame as CapturedFrame | null)?.dispose();
         }
         await sleep(wait, controller.signal);
       }
@@ -101,5 +143,5 @@ export function useDetectionLoop({ service, cameraRef, enabled }: Options) {
 
   const isStale = lastUpdated !== null && now - lastUpdated > config.staleTimeoutMs;
 
-  return { result, lastUpdated, connection, isStale, now };
+  return { result, frameSize, lastUpdated, lastError, connection, isStale, now };
 }

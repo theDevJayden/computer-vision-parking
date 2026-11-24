@@ -12,6 +12,14 @@ export interface DetectionResult {
   spots?: Spot[]; // optional, used for overlay boxes
 }
 
+/** One captured, downscaled JPEG frame. `uri` is a blob:/data: URL on web and a file:// URI on native. */
+export interface Frame {
+  uri: string;
+  width: number;
+  height: number;
+  mimeType: 'image/jpeg';
+}
+
 export interface DetectionService {
-  detect(frame: Blob, signal?: AbortSignal): Promise<DetectionResult>;
+  detect(frame: Frame, signal?: AbortSignal): Promise<DetectionResult>;
 }

@@ -8,6 +8,8 @@ interface Props {
   lastUpdated: number | null;
   now: number;
   isStale: boolean;
+  /** Why the last capture/detect failed, shown while not live. */
+  error?: string | null;
 }
 
 type Level = 'plenty' | 'low' | 'full';
@@ -37,7 +39,7 @@ function ago(now: number, then: number): string {
   return `${Math.floor(s / 60)}m ago`;
 }
 
-export function DataPanel({ result, connection, lastUpdated, now, isStale }: Props) {
+export function DataPanel({ result, connection, lastUpdated, now, isStale, error }: Props) {
   const level = result ? levelOf(result) : null;
   const color = level ? LEVEL_COLOR[level] : '#94a3b8';
 
@@ -71,6 +73,12 @@ export function DataPanel({ result, connection, lastUpdated, now, isStale }: Pro
         {isStale && lastUpdated ? ' · ' : ''}
         {lastUpdated ? `updated ${ago(now, lastUpdated)}` : 'no data yet'}
       </Text>
+
+      {connection !== 'live' && error ? (
+        <Text style={styles.error} numberOfLines={2}>
+          {error}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -89,4 +97,5 @@ const styles = StyleSheet.create({
   updated: { color: '#94a3b8', fontSize: 14, marginTop: 8, textAlign: 'center' },
   staleText: { color: '#fbbf24', fontWeight: '700' },
   dim: { opacity: 0.4 },
+  error: { color: '#fca5a5', fontSize: 13, textAlign: 'center', maxWidth: 260 },
 });

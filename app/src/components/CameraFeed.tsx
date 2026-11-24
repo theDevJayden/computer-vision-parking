@@ -1,19 +1,41 @@
-import { useCallback, useEffect, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef, type RefObject } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import type { Spot } from '../services/DetectionService';
+import { SpotOverlay } from './SpotOverlay';
 
 interface Props {
   cameraRef: RefObject<CameraView | null>;
   /** Reports whether the camera preview is mounted and ready to capture. */
   onReadyChange: (ready: boolean) => void;
+  /** Boxes from the latest result, drawn over the feed when present. */
+  spots?: Spot[];
+  frameSize?: { width: number; height: number } | null;
+  /** Dim the boxes when the data is stale. */
+  stale?: boolean;
 }
 
-export function CameraFeed({ cameraRef, onReadyChange }: Props) {
+/**
+ * expo-camera mirrors the web preview when the browser does not report a facing mode,
+ * which is the case for most desktop webcams. Captured frames are not mirrored, so the
+ * preview would not match what the model sees. Returns true if the preview is mirrored.
+ */
+function isWebPreviewMirrored(container: unknown): boolean {
+  if (Platform.OS !== 'web' || !container || typeof (container as Element).querySelector !== 'function') return false;
+  const video = (container as Element).querySelector('video');
+  if (!video) return false;
+  const transform = window.getComputedStyle(video).transform;
+  return transform.startsWith('matrix(-1') || transform.includes('scaleX(-1)');
+}
+
+export function CameraFeed({ cameraRef, onReadyChange, spots, frameSize, stale = false }: Props) {
   const [permission, requestPermission, getPermission] = useCameraPermissions();
   const [mountError, setMountError] = useState<string | null>(null);
   const [noCamera, setNoCamera] = useState(false);
   const [ready, setReady] = useState(false);
   const [attempt, setAttempt] = useState(0); // bumping remounts CameraView
+  const [unmirror, setUnmirror] = useState(false);
+  const containerRef = useRef<ComponentRef<typeof View>>(null);
 
   // Request on load (only when the OS/browser will still show a prompt).
   useEffect(() => {
@@ -43,6 +65,7 @@ export function CameraFeed({ cameraRef, onReadyChange }: Props) {
   const tryAgain = useCallback(async () => {
     setMountError(null);
     setReady(false);
+    setUnmirror(false);
     setAttempt((a) => a + 1);
     if (permission?.canAskAgain !== false) await requestPermission();
     else await getPermission();
@@ -95,18 +118,26 @@ export function CameraFeed({ cameraRef, onReadyChange }: Props) {
   }
 
   return (
-    <CameraView
-      key={attempt}
-      ref={cameraRef}
-      style={StyleSheet.absoluteFill}
-      facing="back"
-      animateShutter={false}
-      onCameraReady={() => setReady(true)}
-      onMountError={(e) => {
-        setReady(false);
-        setMountError(e.message || 'Unknown error');
-      }}
-    />
+    <View style={StyleSheet.absoluteFill}>
+      <View ref={containerRef} style={[StyleSheet.absoluteFill, unmirror && styles.unmirror]}>
+        <CameraView
+          key={attempt}
+          ref={cameraRef}
+          style={StyleSheet.absoluteFill}
+          facing="back"
+          animateShutter={false}
+          onCameraReady={() => {
+            setReady(true);
+            setUnmirror(isWebPreviewMirrored(containerRef.current));
+          }}
+          onMountError={(e) => {
+            setReady(false);
+            setMountError(e.message || 'Unknown error');
+          }}
+        />
+      </View>
+      {spots && spots.length > 0 && frameSize && <SpotOverlay spots={spots} frameSize={frameSize} dimmed={stale} />}
+    </View>
   );
 }
 
@@ -117,4 +148,5 @@ const styles = StyleSheet.create({
   button: { backgroundColor: '#2563eb', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 },
   buttonSecondary: { backgroundColor: '#475569', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 },
   buttonText: { color: '#fff', fontWeight: '600', fontSize: 16 },
+  unmirror: { transform: [{ scaleX: -1 }] },
 });

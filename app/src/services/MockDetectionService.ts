@@ -1,6 +1,8 @@
-import type { DetectionResult, DetectionService } from './DetectionService';
+import type { DetectionResult, DetectionService, Frame, Spot } from './DetectionService';
 
-const TOTAL = 40;
+const COLS = 10;
+const ROWS = 4;
+const TOTAL = COLS * ROWS;
 
 function abortError(): Error {
   const e = new Error('Aborted');
@@ -23,6 +25,17 @@ function delay(ms: number, signal?: AbortSignal): Promise<void> {
   });
 }
 
+/** Fake grid of spots over the lower part of the frame, so the overlay can be demoed without a model. */
+function spotBox(i: number): Spot['bbox'] {
+  const col = i % COLS;
+  const row = Math.floor(i / COLS);
+  const left = 0.04;
+  const top = 0.4;
+  const w = (1 - 2 * left) / COLS;
+  const h = (0.96 - top) / ROWS;
+  return [left + col * w + w * 0.08, top + row * h + h * 0.1, w * 0.84, h * 0.8];
+}
+
 /** Fake service: ignores the frame and slowly flips one spot at a time. */
 export class MockDetectionService implements DetectionService {
   private occupiedFlags: boolean[];
@@ -32,7 +45,7 @@ export class MockDetectionService implements DetectionService {
     this.occupiedFlags = Array.from({ length: TOTAL }, () => Math.random() < 0.7);
   }
 
-  async detect(_frame: Blob, signal?: AbortSignal): Promise<DetectionResult> {
+  async detect(_frame: Frame, signal?: AbortSignal): Promise<DetectionResult> {
     await delay(150 + Math.random() * 250, signal); // simulate network + inference
 
     if (Math.random() < 0.5) {
@@ -45,6 +58,11 @@ export class MockDetectionService implements DetectionService {
       total: TOTAL,
       occupied,
       available: TOTAL - occupied,
+      spots: this.occupiedFlags.map((o, i) => ({
+        id: String(i + 1),
+        bbox: spotBox(i),
+        status: o ? 'occupied' : 'free',
+      })),
     };
   }
 }
