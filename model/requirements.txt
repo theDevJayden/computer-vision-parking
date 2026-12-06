@@ -1,0 +1,6 @@
+numpy
+opencv-python-headless
+scikit-image
+scikit-learn==1.9.1
+joblib
+flask

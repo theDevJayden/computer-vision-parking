@@ -4,7 +4,7 @@ Read [PRD.md](PRD.md) before changing anything; log ambiguous choices in [DECISI
 
 ## Layout
 - `app/` Expo (React Native + TypeScript) app, web + iOS + Android. Run commands from `app/`.
-- `model-server/` Python API (not built yet).
+- `model/` parking model (`.joblib`) and its Flask server `api.py`. Owned by the model author; do not edit without asking.
 
 ## Rules
 - Single screen in `app/App.tsx`. No router, login or extra screens (this overrides generic Expo Router advice).

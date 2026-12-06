@@ -64,6 +64,33 @@ Web notes:
 - The browser asks for camera access. Camera only works on `https://` or `http://localhost`, so use `localhost`, not your LAN IP.
 - If you denied access, click the camera icon in the address bar, allow it, then press **Try Again** in the app.
 
+## Use the real model
+
+The model in `model/` is Python, so it runs as a small server and the app calls it.
+
+1. Start the server (Python 3.11 or newer):
+
+```
+cd model
+python -m venv .venv
+.venv\Scriptsctivate          # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+python api.py                   # http://0.0.0.0:8000, POST /deteksi
+```
+
+2. Point the app at it in `app/.env`, then restart `npx expo start`:
+
+```
+EXPO_PUBLIC_USE_MOCK=false
+EXPO_PUBLIC_API_BASE_URL=http://localhost:8000
+```
+
+- On a phone use the PC's Wi-Fi address instead of `localhost` (e.g. `http://192.168.1.20:8000`), on the same Wi-Fi, and allow Python through the Windows firewall.
+- To test without a camera, also set `EXPO_PUBLIC_DEMO_IMAGE=true`: the app sends the Binus lot photo to the model.
+- The model matches each frame to reference photos of the lot, so it only works from those camera positions. Other views get "Sudut foto tidak dikenali".
+- One detection takes about 1 s. If it is slower on your PC, raise `EXPO_PUBLIC_REQUEST_TIMEOUT_MS`.
+- `api.py` allows cross-origin requests (CORS) so the web version can read its reply; see DECISIONS.md item 38.
+
 ## Build an Android APK
 
 The same code builds the phone app. An APK installs directly on Android without the Play Store. It needs a free Expo account and runs on Expo's servers (EAS Build).
@@ -99,7 +126,8 @@ The mock detection service is the default, so no server is needed. To change set
 |---|---|---|
 | `EXPO_PUBLIC_USE_MOCK` | `true` | `false` uses the real HTTP service |
 | `EXPO_PUBLIC_DEMO_IMAGE` | `false` | `true` shows a photo of the Binus lot instead of the camera; with the mock, boxes follow its real bays |
-| `EXPO_PUBLIC_API_BASE_URL` | empty | Model server base URL (`POST {url}/detect`) |
+| `EXPO_PUBLIC_API_BASE_URL` | empty | Model server base URL, e.g. `http://localhost:8000` |
+| `EXPO_PUBLIC_API_FORMAT` | `parkir` | `parkir` = the model in `model/` (`POST /deteksi`); `standard` = the PRD contract (`POST /detect`) |
 | `EXPO_PUBLIC_FRAME_INTERVAL_MS` | `1000` | Wait between detections |
 | `EXPO_PUBLIC_STALE_TIMEOUT_MS` | `10000` | Show "Stale data" after this long without a result |
 | `EXPO_PUBLIC_REQUEST_TIMEOUT_MS` | `8000` | Give up on one capture + detect after this long |
@@ -116,4 +144,4 @@ npx expo-doctor       # dependency check
 ## Layout
 
 - `app/` Expo app
-- `model-server/` Python model API (not built yet)
+- `model/` the parking model (`model_parkir.joblib`) and its Flask server `api.py`

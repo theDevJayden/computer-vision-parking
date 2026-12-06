@@ -11,8 +11,10 @@ export const config = {
   useMock: process.env.EXPO_PUBLIC_USE_MOCK !== 'false',
   /** Show the bundled photo of the Binus lot instead of the camera (and, with the mock, its real bays). */
   demoImage: process.env.EXPO_PUBLIC_DEMO_IMAGE === 'true',
-  /** Base URL of the model server; POST {apiBaseUrl}/detect. */
+  /** Base URL of the model server (no trailing path), e.g. http://192.168.1.20:8000. */
   apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL ?? '',
+  /** Which server contract to speak when not mocking: "parkir" = the model in model/ (POST /deteksi), "standard" = PRD contract (POST /detect). */
+  apiFormat: process.env.EXPO_PUBLIC_API_FORMAT === 'standard' ? 'standard' : 'parkir',
   /** Wait between the end of one detection and the start of the next. */
   frameIntervalMs: num(process.env.EXPO_PUBLIC_FRAME_INTERVAL_MS, 1000),
   /** No fresh data for this long => show "Stale data". */
