@@ -5,6 +5,7 @@ import { Asset } from 'expo-asset';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { config } from '../config';
 import type { Frame } from '../services/DetectionService';
+import type { Photo } from './frameSource';
 
 export interface CapturedFrame extends Frame {
   /** Frees the temporary files (native) or object URLs (web) behind this frame. Safe to call twice. */
@@ -73,4 +74,9 @@ export async function demoFrame(): Promise<CapturedFrame> {
   const asset = Asset.fromModule(DEMO_IMAGE);
   await asset.downloadAsync();
   return toFrame(asset.localUri ?? asset.uri, asset.width ?? config.maxFrameWidth);
+}
+
+/** A photo as a frame, prepared like a camera capture. The original file is left alone (it belongs to the user). */
+export async function photoFrame(photo: Photo): Promise<CapturedFrame> {
+  return photo.kind === 'demo' ? demoFrame() : toFrame(photo.uri, photo.width);
 }

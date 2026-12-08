@@ -2,7 +2,8 @@ import { useEffect, useState, type RefObject } from 'react';
 import { AppState } from 'react-native';
 import type { CameraView } from 'expo-camera';
 import { config } from '../config';
-import { captureFrame, demoFrame, type CapturedFrame } from '../utils/captureFrame';
+import { captureFrame, photoFrame, type CapturedFrame } from '../utils/captureFrame';
+import { sourceKey, type FrameSource } from '../utils/frameSource';
 import type { DetectionResult, DetectionService } from '../services/DetectionService';
 
 export type ConnectionStatus = 'live' | 'reconnecting' | 'offline';
@@ -10,7 +11,9 @@ export type ConnectionStatus = 'live' | 'reconnecting' | 'offline';
 interface Options {
   service: DetectionService;
   cameraRef: RefObject<CameraView | null>;
-  /** True when the camera is mounted and ready to capture. */
+  /** Live camera, or a still photo. Switching restarts the loop and clears the old result. */
+  source: FrameSource;
+  /** True when the source can give frames: camera ready, or a photo chosen. */
   enabled: boolean;
 }
 
@@ -54,7 +57,8 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
  * Strictly sequential (one request in flight, no queue). Pauses while the app is
  * backgrounded (on web, react-native-web maps AppState to tab visibility).
  */
-export function useDetectionLoop({ service, cameraRef, enabled }: Options) {
+export function useDetectionLoop({ service, cameraRef, source, enabled }: Options) {
+  const key = sourceKey(source);
   const [result, setResult] = useState<DetectionResult | null>(null);
   const [lastUpdated, setLastUpdated] = useState<number | null>(null);
   const [frameSize, setFrameSize] = useState<{ width: number; height: number } | null>(null);
@@ -75,6 +79,14 @@ export function useDetectionLoop({ service, cameraRef, enabled }: Options) {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, [appActive]);
+
+  // A new source means old numbers and boxes no longer describe what is shown.
+  useEffect(() => {
+    setResult(null);
+    setFrameSize(null);
+    setLastUpdated(null);
+    setLastError(null);
+  }, [key]);
 
   useEffect(() => {
     if (!enabled || !appActive) {
@@ -97,10 +109,11 @@ export function useDetectionLoop({ service, cameraRef, enabled }: Options) {
         controller.signal.addEventListener('abort', abortRequest, { once: true });
         try {
           const camera = cameraRef.current;
-          if (!camera && !config.demoImage) throw new Error('Camera not ready');
+          if (source.kind === 'camera' && !camera) throw new Error('Camera not ready');
+          if (source.kind === 'photo' && !source.photo) throw new Error('No photo chosen');
           const next = await withTimeout(
             (async () => {
-              const f = camera && !config.demoImage ? await captureFrame(camera) : await demoFrame();
+              const f = source.kind === 'camera' ? await captureFrame(camera!) : await photoFrame(source.photo!);
               frame = f;
               // Timed out while the camera was busy: the outer cleanup already ran, so free this frame here.
               if (request.signal.aborted) {
@@ -139,7 +152,7 @@ export function useDetectionLoop({ service, cameraRef, enabled }: Options) {
       cancelled = true;
       controller.abort();
     };
-  }, [enabled, appActive, service, cameraRef]);
+  }, [enabled, appActive, service, cameraRef, key]);
 
   const isStale = lastUpdated !== null && now - lastUpdated > config.staleTimeoutMs;
 

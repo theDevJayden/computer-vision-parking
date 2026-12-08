@@ -30,6 +30,12 @@
         {
           "cameraPermission": "This app uses the camera to detect available parking spots."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "This app lets you choose a photo of a parking lot to count its free spots."
+        }
       ]
     ]
   }

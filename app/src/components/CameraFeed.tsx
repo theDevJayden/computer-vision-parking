@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useRef, useState, type ComponentRef, type RefObject } from 'react';
 import { ActivityIndicator, Image, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { config } from '../config';
 import { colors, rounded } from '../theme';
 import type { Spot } from '../services/DetectionService';
 import { DEMO_IMAGE } from '../utils/captureFrame';
+import type { FrameSource } from '../utils/frameSource';
 import { SpotOverlay } from './SpotOverlay';
 
 interface Props {
+  /** What the feed shows: the live camera or a still photo. */
+  source: FrameSource;
+  onChoosePhoto: () => void;
+  onUseDemo: () => void;
   cameraRef: RefObject<CameraView | null>;
   /** Reports whether the camera preview is mounted and ready to capture. */
   onReadyChange: (ready: boolean) => void;
@@ -34,19 +38,19 @@ function isWebPreviewMirrored(container: unknown): boolean {
 }
 
 export function CameraFeed(props: Props) {
-  return config.demoImage ? <DemoFeed {...props} /> : <LiveFeed {...props} />;
+  return props.source.kind === 'photo' ? <PhotoFeed {...props} /> : <LiveFeed {...props} />;
 }
 
-type OverlayProps = Pick<Props, 'spots' | 'frameSize' | 'stale' | 'selectedId' | 'onSelect'>;
+type OverlayProps = Pick<Props, 'spots' | 'frameSize' | 'stale' | 'selectedId' | 'onSelect'> & { fit?: 'cover' | 'contain' };
 
 /** Spot boxes plus the Hide/Show boxes toggle, drawn over either feed. */
-function Overlays({ spots, frameSize, stale = false, selectedId = null, onSelect = () => {} }: OverlayProps) {
+function Overlays({ spots, frameSize, stale = false, fit, selectedId = null, onSelect = () => {} }: OverlayProps) {
   const [showBoxes, setShowBoxes] = useState(true);
   if (!spots || spots.length === 0) return null;
   return (
     <>
       {showBoxes && frameSize && (
-        <SpotOverlay spots={spots} frameSize={frameSize} dimmed={stale} selectedId={selectedId} onSelect={onSelect} />
+        <SpotOverlay spots={spots} frameSize={frameSize} dimmed={stale} fit={fit} selectedId={selectedId} onSelect={onSelect} />
       )}
       <Pressable
         accessibilityRole="switch"
@@ -61,23 +65,46 @@ function Overlays({ spots, frameSize, stale = false, selectedId = null, onSelect
   );
 }
 
-/** Demo mode: the bundled lot photo stands in for the camera. Same cover crop as the camera preview. */
-function DemoFeed({ onReadyChange, ...overlay }: Props) {
-  useEffect(() => {
-    onReadyChange(true);
-  }, [onReadyChange]);
+/** Photo mode: a chosen photo (or the bundled demo photo) stands in for the camera. */
+function PhotoFeed({ source, onChoosePhoto, onUseDemo, cameraRef: _cameraRef, onReadyChange: _ready, ...overlay }: Props) {
+  const photo = source.kind === 'photo' ? source.photo : null;
+
+  if (!photo) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.title}>Choose a photo of the lot</Text>
+        <Text style={styles.body}>
+          The photo is checked once per second, like the camera. The model only knows the lot views in its reference photos.
+        </Text>
+        <Pressable accessibilityRole="button" style={styles.button} onPress={onChoosePhoto}>
+          <Text style={styles.buttonText}>Choose photo</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" style={styles.buttonSecondary} onPress={onUseDemo}>
+          <Text style={styles.buttonText}>Use demo photo</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  const demo = photo.kind === 'demo';
   return (
     <View style={StyleSheet.absoluteFill}>
-      <Image source={DEMO_IMAGE} style={styles.demoImage} resizeMode="cover" accessibilityLabel="Demo photo of the parking lot" />
-      <Overlays {...overlay} />
-      <View style={styles.demoBadge}>
-        <Text style={styles.demoBadgeText}>DEMO PHOTO</Text>
+      <Image
+        source={demo ? DEMO_IMAGE : { uri: photo.uri }}
+        style={styles.photo}
+        // Picked photos are shown whole so every box stays visible; the demo photo keeps its original crop.
+        resizeMode={demo ? 'cover' : 'contain'}
+        accessibilityLabel={demo ? 'Demo photo of the parking lot' : 'Chosen photo of the parking lot'}
+      />
+      <Overlays {...overlay} fit={demo ? 'cover' : 'contain'} />
+      <View style={styles.badge}>
+        <Text style={styles.badgeText}>{demo ? 'DEMO PHOTO' : 'PHOTO'}</Text>
       </View>
     </View>
   );
 }
 
-function LiveFeed({ cameraRef, onReadyChange, ...overlay }: Props) {
+function LiveFeed({ cameraRef, onReadyChange, source: _source, onChoosePhoto: _a, onUseDemo: _b, ...overlay }: Props) {
   const [permission, requestPermission, getPermission] = useCameraPermissions();
   const [mountError, setMountError] = useState<string | null>(null);
   const [noCamera, setNoCamera] = useState(false);
@@ -200,8 +227,8 @@ const styles = StyleSheet.create({
   unmirror: { transform: [{ scaleX: -1 }] },
   toggle: { position: 'absolute', top: 12, right: 12, backgroundColor: colors.overlayScrim, borderRadius: rounded.sm, paddingHorizontal: 10, paddingVertical: 6 },
   // Explicit size: with only absoluteFill, react-native-web sizes the image to the photo's own pixel size.
-  demoImage: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
-  demoBadge: { position: 'absolute', top: 12, left: 12, backgroundColor: colors.marking, borderRadius: rounded.none, paddingHorizontal: 8, paddingVertical: 4 },
-  demoBadgeText: { color: colors.onMarking, fontSize: 11, fontWeight: '700', letterSpacing: 1 },
+  photo: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  badge: { position: 'absolute', top: 12, left: 12, backgroundColor: colors.marking, borderRadius: rounded.none, paddingHorizontal: 8, paddingVertical: 4 },
+  badgeText: { color: colors.onMarking, fontSize: 11, fontWeight: '700', letterSpacing: 1 },
   toggleText: { color: colors.text, fontSize: 13, fontWeight: '600' },
 });

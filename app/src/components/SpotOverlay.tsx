@@ -8,6 +8,8 @@ interface Props {
   /** Size of the frame the boxes were computed on. */
   frameSize: { width: number; height: number };
   dimmed: boolean;
+  /** How the picture fills its area: camera and demo crop to fill ("cover"), picked photos are shown whole ("contain"). */
+  fit?: 'cover' | 'contain';
   selectedId: string | null;
   onSelect: (id: string | null) => void;
 }
@@ -19,7 +21,7 @@ interface Props {
  * Box coordinates are normalized to the uploaded frame, and the preview fills its area like
  * CSS `object-fit: cover`, so the same cover crop is applied here.
  */
-export function SpotOverlay({ spots, frameSize, dimmed, selectedId, onSelect }: Props) {
+export function SpotOverlay({ spots, frameSize, dimmed, fit = 'cover', selectedId, onSelect }: Props) {
   const [view, setView] = useState({ width: 0, height: 0 });
   const onLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
@@ -27,7 +29,8 @@ export function SpotOverlay({ spots, frameSize, dimmed, selectedId, onSelect }: 
   };
 
   const ready = view.width > 0 && frameSize.width > 0 && frameSize.height > 0;
-  const scale = ready ? Math.max(view.width / frameSize.width, view.height / frameSize.height) : 0;
+  const fitScale = fit === 'contain' ? Math.min : Math.max;
+  const scale = ready ? fitScale(view.width / frameSize.width, view.height / frameSize.height) : 0;
   const shownW = frameSize.width * scale;
   const shownH = frameSize.height * scale;
   const offsetX = (view.width - shownW) / 2;
