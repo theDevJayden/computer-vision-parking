@@ -44,6 +44,7 @@ npm install
 | `expo-camera` | Camera preview, camera permission, and taking frames for detection |
 | `expo-image-manipulator` | Shrinks each frame to a small JPEG before upload |
 | `expo-file-system` | Deletes the temporary photo files on iOS/Android |
+| `expo-image-picker` | Choose a photo from the computer or phone gallery |
 | `expo-status-bar` | Status bar styling |
 | `typescript`, `@types/react` (dev) | Type checking |
 
@@ -63,6 +64,13 @@ Phone notes:
 Web notes:
 - The browser asks for camera access. Camera only works on `https://` or `http://localhost`, so use `localhost`, not your LAN IP.
 - If you denied access, click the camera icon in the address bar, allow it, then press **Try Again** in the app.
+
+## Camera or photo
+
+The switch at the bottom-left of the feed picks the source:
+
+- **Live camera**: the default.
+- **Photo**: choose a photo from your computer or phone (**Choose photo** / **Change photo**), or press **Use demo photo**. The whole photo is shown with the boxes on top, and it is checked every second like the camera. Results from a photo are not added to today's history and do not raise "lot is full" banners.
 
 ## Use the real model
 
@@ -86,7 +94,7 @@ EXPO_PUBLIC_API_BASE_URL=http://localhost:8000
 ```
 
 - On a phone use the PC's Wi-Fi address instead of `localhost` (e.g. `http://192.168.1.20:8000`), on the same Wi-Fi, and allow Python through the Windows firewall.
-- To test without a camera, also set `EXPO_PUBLIC_DEMO_IMAGE=true`: the app sends the Binus lot photo to the model.
+- To test without a camera, switch to **Photo** in the app and choose a photo of the lot (or press **Use demo photo**).
 - The model matches each frame to reference photos of the lot, so it only works from those camera positions. Other views get "Sudut foto tidak dikenali".
 - One detection takes about 1 s. If it is slower on your PC, raise `EXPO_PUBLIC_REQUEST_TIMEOUT_MS`.
 - `api.py` allows cross-origin requests (CORS) so the web version can read its reply; see DECISIONS.md item 38.
@@ -125,7 +133,7 @@ The mock detection service is the default, so no server is needed. To change set
 | Variable | Default | Meaning |
 |---|---|---|
 | `EXPO_PUBLIC_USE_MOCK` | `true` | `false` uses the real HTTP service |
-| `EXPO_PUBLIC_DEMO_IMAGE` | `false` | `true` shows a photo of the Binus lot instead of the camera; with the mock, boxes follow its real bays |
+| `EXPO_PUBLIC_DEMO_IMAGE` | `false` | `true` starts on the demo photo of the Binus lot instead of the live camera (you can switch in the app either way); with the mock, boxes follow its real bays |
 | `EXPO_PUBLIC_API_BASE_URL` | empty | Model server base URL, e.g. `http://localhost:8000` |
 | `EXPO_PUBLIC_API_FORMAT` | `parkir` | `parkir` = the model in `model/` (`POST /deteksi`); `standard` = the PRD contract (`POST /detect`) |
 | `EXPO_PUBLIC_FRAME_INTERVAL_MS` | `1000` | Wait between detections |
