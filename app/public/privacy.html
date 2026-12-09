@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy · Parking Spot Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  /* Tokens from DESIGN.md (Lot Signage). */
+  :root {
+    --asphalt: #14161A; --surface: #1D2025; --line: #353A41;
+    --text: #F3F2EE; --text-muted: #A4A8AF; --primary: #1F6FEB; --on-primary: #FFFFFF; --marking: #FFC629;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--asphalt); color: var(--text); font: 400 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .mark { width: 36px; height: 36px; background: var(--primary); border: 2px solid var(--on-primary); border-radius: 3px;
+          display: grid; place-items: center; font: 600 26px/1 "Barlow Condensed", sans-serif; color: var(--on-primary); }
+  h1, h2 { font-family: "Barlow Condensed", sans-serif; font-weight: 800; letter-spacing: 0.02em; margin: 0; }
+  h1 { font-size: 34px; }
+  h2 { font-size: 22px; font-weight: 600; letter-spacing: 0.04em; margin: 32px 0 8px; padding-left: 12px; border-left: 4px solid var(--marking); }
+  p, li { color: var(--text); }
+  .muted { color: var(--text-muted); }
+  ul { padding-left: 20px; }
+  section.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin-top: 24px; }
+  code { background: var(--surface); padding: 1px 5px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <header><div class="mark" aria-hidden="true">P</div><h1>Privacy Policy</h1></header>
+  <p class="muted">Parking Spot Monitor · last updated 9 December 2026</p>
+
+  <p>Parking Spot Monitor is a student project for a Computer Vision course at BINUS University. It counts free parking
+  spots in a photo of a parking lot. This page explains what the app does with your data.</p>
+
+  <h2>What the app sends</h2>
+  <ul>
+    <li><strong>Camera frames or a photo you choose.</strong> When you use the live camera or pick a photo, the app makes a
+    new, smaller copy of the image (at most 640 pixels wide, JPEG) and sends it over HTTPS to our detection server.</li>
+    <li>The server uses the image only to find the parking spots and decide which are free or taken, then sends the result
+    back to the app. <strong>The server does not save the images.</strong></li>
+  </ul>
+
+  <h2>What the app does not collect</h2>
+  <ul>
+    <li>No account, name, email address or phone number.</li>
+    <li>No location: the app does not ask for location permission.</li>
+    <li>No contacts, no advertising, no analytics or tracking.</li>
+    <li>We do not sell or share data with anyone. The only other party involved is our hosting provider, which runs the
+    detection server and processes each request only to return the result.</li>
+  </ul>
+
+  <h2>Permissions</h2>
+  <ul>
+    <li><strong>Camera</strong>: to take pictures of the parking lot for detection.</li>
+    <li><strong>Photos</strong>: only the photo you pick is read, to detect the spots in it.</li>
+  </ul>
+  <p>You can turn either permission off in your phone settings at any time. The app keeps working with the other source.</p>
+
+  <h2>Data kept on your device</h2>
+  <p>Temporary image copies made for upload are deleted after each request. Today's free-spot chart (counts per hour, no
+  images) is kept in the app's memory while it is open; the web version also keeps it in your browser's local storage.</p>
+
+  <h2>Children</h2>
+  <p>The app is not aimed at children and does not knowingly collect any personal information.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about this policy: <a href="mailto:CONTACT_EMAIL" style="color: var(--marking)">CONTACT_EMAIL</a>.</p>
+
+  <section class="summary" lang="id">
+    <h2 style="margin-top: 8px">Ringkasan (Bahasa Indonesia)</h2>
+    <p>Aplikasi ini hanya mengirim foto parkiran (yang diperkecil) ke server kami untuk menghitung slot kosong. Foto tidak
+    disimpan, aplikasi tidak meminta lokasi, tidak ada akun, iklan, atau pelacakan, dan data tidak dibagikan ke pihak lain.</p>
+  </section>
+</main>
+</body>
+</html>

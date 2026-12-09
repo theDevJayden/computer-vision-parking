@@ -5,6 +5,7 @@ import { config } from '../config';
 import { captureFrame, photoFrame, type CapturedFrame } from '../utils/captureFrame';
 import { sourceKey, type FrameSource } from '../utils/frameSource';
 import type { DetectionResult, DetectionService } from '../services/DetectionService';
+import { HttpError } from '../services/postFrame';
 
 export type ConnectionStatus = 'live' | 'reconnecting' | 'offline';
 
@@ -134,11 +135,19 @@ export function useDetectionLoop({ service, cameraRef, source, enabled }: Option
           setNow(Date.now());
           setLastError(null);
           setConnection('live');
+          // A still photo gives the same answer every time, and each detection costs the server
+          // seconds of CPU (a free cloud plan has a monthly CPU budget). One good result is enough.
+          if (source.kind === 'photo') break;
         } catch (e) {
           if (cancelled) break;
           failures += 1;
           setLastError(e instanceof Error ? e.message : String(e));
           setConnection(failures >= config.offlineAfterFailures ? 'offline' : 'reconnecting');
+          // The server rejected this photo itself (e.g. 422 "angle not recognised"): resending it cannot help.
+          if (source.kind === 'photo' && e instanceof HttpError && e.status >= 400 && e.status < 500) {
+            setConnection('offline');
+            break;
+          }
           wait = Math.min(config.backoffMaxMs, config.backoffBaseMs * 2 ** (failures - 1));
         } finally {
           controller.signal.removeEventListener('abort', abortRequest);
@@ -154,7 +163,8 @@ export function useDetectionLoop({ service, cameraRef, source, enabled }: Option
     };
   }, [enabled, appActive, service, cameraRef, key]);
 
-  const isStale = lastUpdated !== null && now - lastUpdated > config.staleTimeoutMs;
+  // A still photo is detected once and does not go out of date; only the live camera can.
+  const isStale = source.kind === 'camera' && lastUpdated !== null && now - lastUpdated > config.staleTimeoutMs;
 
   return { result, frameSize, lastUpdated, lastError, connection, isStale, now };
 }

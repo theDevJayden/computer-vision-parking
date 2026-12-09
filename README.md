@@ -117,14 +117,28 @@ Profiles in `app/eas.json`:
 | Profile | Output | Data |
 |---|---|---|
 | `demo` | APK | Mock + demo photo, works offline |
-| `preview` | APK | Real server. Set the variables first: `eas env:create --environment preview --name EXPO_PUBLIC_USE_MOCK --value false` and the same for `EXPO_PUBLIC_API_BASE_URL` |
-| `production` | AAB for the Play Store | Real server (`--environment production`) |
+| `preview` | APK | Real server online. Put the server's URL in `EXPO_PUBLIC_API_BASE_URL` in `eas.json` first (it ships as `https://REPLACE-WITH-MODEL-SERVER.vercel.app`) |
+| `production` | AAB for the Play Store | Same settings as `preview` |
+
+`preview` and `production` also slow the app down for a cloud server: a camera frame every 15 s, 30 s timeout, "stale" after 60 s. See "Deploy online" below for why.
 
 Notes:
 - `.env` is not uploaded to EAS (it is gitignored), so build settings come from the profile or from EAS environment variables.
 - Release builds block plain `http://` by default on Android, so the model server must be on `https://`.
 - Play Store: a $25 developer account; new personal accounts must run a closed test (12 testers, 14 days) before a public release. App Store: $99 per year and Apple review, and iOS builds need that paid account. Until then, demo on iPhone with Expo Go.
 - The app id is `com.thedevjayden.parkingmonitor` (`app.json`). It cannot change after the first store upload.
+
+## Deploy online (Vercel)
+
+Two Vercel projects from this repo, so neither needs a laptop:
+
+1. **Model server.** Import the repo in Vercel, set **Root Directory** to `model`, framework "Other". It needs `model/pyproject.toml` (entrypoint `api:app`) and `model/.python-version` (`3.13`, because scikit-learn 1.9.1 needs Python 3.11+); add them with the model owner's OK. The result is a URL such as `https://parkir-model.vercel.app`; check it with `curl -X POST <url>/deteksi` (answer: 400 "Kirim file dengan nama field 'foto'").
+2. **Web app.** Import the repo again, Root Directory `app`. `app/vercel.json` runs `npx expo export -p web` and serves `dist`. Add the environment variables `EXPO_PUBLIC_USE_MOCK=false`, `EXPO_PUBLIC_API_BASE_URL=<server URL>`, `EXPO_PUBLIC_FRAME_INTERVAL_MS=15000`, `EXPO_PUBLIC_REQUEST_TIMEOUT_MS=30000`, `EXPO_PUBLIC_STALE_TIMEOUT_MS=60000`, then deploy. The privacy policy for the Play Store is served at `/privacy.html` (fill in `CONTACT_EMAIL` first).
+
+Limits to know (free Hobby plan):
+- 4 hours of function CPU per month. One detection costs about 5 s of CPU, so roughly 2,900 detections a month. Going over pauses every deployment of that Vercel account for 30 days, so put the server and the web app on **different accounts**, and do not leave the camera running for hours.
+- The first request after a quiet period also loads the model, so it is slower; open the app a minute before a demo.
+- Request bodies up to 4.5 MB (a 640 px frame is about 100 KB).
 
 ## Configuration
 

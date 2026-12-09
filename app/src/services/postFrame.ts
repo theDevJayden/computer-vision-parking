@@ -1,5 +1,17 @@
 import { Platform } from 'react-native';
+import { File } from 'expo-file-system';
 import type { Frame } from './DetectionService';
+
+/** A non-2xx reply. `status` lets callers tell "this photo is not usable" (4xx) from "server trouble" (5xx). */
+export class HttpError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = 'HttpError';
+  }
+}
 
 /**
  * Uploads one frame as multipart/form-data under `field` and returns the parsed JSON body.
@@ -12,8 +24,10 @@ export async function postFrame(url: string, field: string, frame: Frame, signal
     const blob = await (await fetch(frame.uri)).blob();
     form.append(field, blob, 'frame.jpg');
   } else {
-    // React Native's FormData sends files given as { uri, name, type }; a Blob is not sent as a file.
-    form.append(field, { uri: frame.uri, name: 'frame.jpg', type: frame.mimeType } as unknown as Blob);
+    // In Expo SDK 58 the global fetch is expo/fetch, which rejects React Native's { uri, name, type } parts
+    // with "Unsupported FormDataPart implementation". An expo-file-system File is Blob-like (bytes(), name, type),
+    // so expo/fetch sends it as a real file part; its name ends in .jpg, which the server needs to see a file.
+    form.append(field, new File(frame.uri) as unknown as Blob, 'frame.jpg');
   }
 
   const res = await fetch(url, { method: 'POST', body: form, signal });
@@ -21,12 +35,12 @@ export async function postFrame(url: string, field: string, frame: Frame, signal
   try {
     json = await res.json();
   } catch {
-    if (!res.ok) throw new Error(`Server error: HTTP ${res.status}`);
+    if (!res.ok) throw new HttpError(`Server error: HTTP ${res.status}`, res.status);
     throw new Error('Invalid response: not JSON');
   }
   if (!res.ok) {
     const message = (json as { error?: unknown } | null)?.error;
-    throw new Error(typeof message === 'string' && message ? message : `Server error: HTTP ${res.status}`);
+    throw new HttpError(typeof message === 'string' && message ? message : `Server error: HTTP ${res.status}`, res.status);
   }
   return json;
 }
