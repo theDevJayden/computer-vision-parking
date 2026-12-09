@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Parking Spot Monitor",
+    "name": "ReadyToPark",
     "slug": "parking-spot-monitor",
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.thedevjayden.parkingmonitor"
@@ -35,6 +35,15 @@
         "expo-image-picker",
         {
           "photosPermission": "This app lets you choose a photo of a parking lot to count its free spots."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#1F6FEB"
         }
       ]
     ]

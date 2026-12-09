@@ -1,10 +1,14 @@
-import { useCallback, useEffect, useRef, useState, type ComponentRef, type RefObject } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState, type ComponentRef, type RefObject } from 'react';
 import { ActivityIndicator, Image, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { colors, rounded } from '../theme';
+import { BlurTargetView } from 'expo-blur';
+import { colors, rounded, spacing, type } from '../theme';
 import type { Spot } from '../services/DetectionService';
 import { DEMO_IMAGE } from '../utils/captureFrame';
 import type { FrameSource } from '../utils/frameSource';
+import { Button } from './Button';
+import { Glass, GlassTargetContext } from './Glass';
+import { Icon } from './Icon';
 import { SpotOverlay } from './SpotOverlay';
 
 interface Props {
@@ -52,15 +56,18 @@ function Overlays({ spots, frameSize, stale = false, fit, selectedId = null, onS
       {showBoxes && frameSize && (
         <SpotOverlay spots={spots} frameSize={frameSize} dimmed={stale} fit={fit} selectedId={selectedId} onSelect={onSelect} />
       )}
-      <Pressable
-        accessibilityRole="switch"
-        accessibilityState={{ checked: showBoxes }}
-        accessibilityLabel="Show spot boxes"
-        onPress={() => setShowBoxes((v) => !v)}
-        style={styles.toggle}
-      >
-        <Text style={styles.toggleText}>{showBoxes ? 'Hide boxes' : 'Show boxes'}</Text>
-      </Pressable>
+      <Glass style={styles.toggle}>
+        <Pressable
+          accessibilityRole="switch"
+          accessibilityState={{ checked: showBoxes }}
+          accessibilityLabel="Show spot boxes"
+          onPress={() => setShowBoxes((v) => !v)}
+          style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
+        >
+          <Icon name={showBoxes ? 'eye-off' : 'eye'} size={15} color={colors.onMedia} />
+          <Text style={styles.chipText}>{showBoxes ? 'Hide boxes' : 'Show boxes'}</Text>
+        </Pressable>
+      </Glass>
     </>
   );
 }
@@ -68,20 +75,22 @@ function Overlays({ spots, frameSize, stale = false, fit, selectedId = null, onS
 /** Photo mode: a chosen photo (or the bundled demo photo) stands in for the camera. */
 function PhotoFeed({ source, onChoosePhoto, onUseDemo, cameraRef: _cameraRef, onReadyChange: _ready, ...overlay }: Props) {
   const photo = source.kind === 'photo' ? source.photo : null;
+  const glassTarget = useContext(GlassTargetContext);
 
   if (!photo) {
     return (
       <View style={styles.center}>
+        <View style={styles.heroIcon}>
+          <Icon name="image" size={22} color={colors.onAccent} />
+        </View>
         <Text style={styles.title}>Choose a photo of the lot</Text>
         <Text style={styles.body}>
-          The photo is checked once per second, like the camera. The model only knows the lot views in its reference photos.
+          The photo is checked once. Take it from the same spot as the demo photo.
         </Text>
-        <Pressable accessibilityRole="button" style={styles.button} onPress={onChoosePhoto}>
-          <Text style={styles.buttonText}>Choose photo</Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" style={styles.buttonSecondary} onPress={onUseDemo}>
-          <Text style={styles.buttonText}>Use demo photo</Text>
-        </Pressable>
+        <View style={styles.buttons}>
+          <Button label="Choose photo" icon="upload" tone="dark" onPress={onChoosePhoto} />
+          <Button label="Use demo photo" icon="star" variant="accent" tone="dark" onPress={onUseDemo} />
+        </View>
       </View>
     );
   }
@@ -89,17 +98,23 @@ function PhotoFeed({ source, onChoosePhoto, onUseDemo, cameraRef: _cameraRef, on
   const demo = photo.kind === 'demo';
   return (
     <View style={StyleSheet.absoluteFill}>
-      <Image
-        source={demo ? DEMO_IMAGE : { uri: photo.uri }}
-        style={styles.photo}
-        // Picked photos are shown whole so every box stays visible; the demo photo keeps its original crop.
-        resizeMode={demo ? 'cover' : 'contain'}
-        accessibilityLabel={demo ? 'Demo photo of the parking lot' : 'Chosen photo of the parking lot'}
-      />
+      {/* Android blurs the glass controls from this view (expo-blur BlurTargetView). */}
+      <BlurTargetView ref={glassTarget?.ref} style={StyleSheet.absoluteFill}>
+        <Image
+          source={demo ? DEMO_IMAGE : { uri: photo.uri }}
+          style={styles.photo}
+          // Picked photos are shown whole so every box stays visible; the demo photo keeps its original crop.
+          resizeMode={demo ? 'cover' : 'contain'}
+          accessibilityLabel={demo ? 'Demo photo of the parking lot' : 'Chosen photo of the parking lot'}
+        />
+      </BlurTargetView>
       <Overlays {...overlay} fit={demo ? 'cover' : 'contain'} />
-      <View style={styles.badge}>
-        <Text style={styles.badgeText}>{demo ? 'DEMO PHOTO' : 'PHOTO'}</Text>
-      </View>
+      <Glass style={styles.badge}>
+        <View style={styles.chip}>
+          <Icon name="image" size={14} color={colors.onMedia} />
+          <Text style={styles.chipText}>{demo ? 'Demo photo' : 'Photo'}</Text>
+        </View>
+      </Glass>
     </View>
   );
 }
@@ -150,7 +165,7 @@ function LiveFeed({ cameraRef, onReadyChange, source: _source, onChoosePhoto: _a
   if (!permission) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={colors.text} />
+        <ActivityIndicator color={colors.onMedia} />
         <Text style={styles.body}>Checking camera access…</Text>
       </View>
     );
@@ -159,20 +174,21 @@ function LiveFeed({ cameraRef, onReadyChange, source: _source, onChoosePhoto: _a
   if (!granted) {
     return (
       <View style={styles.center}>
+        <View style={styles.heroIcon}>
+          <Icon name="camera" size={22} color={colors.onAccent} />
+        </View>
         <Text style={styles.title}>Camera access is needed</Text>
         <Text style={styles.body}>
           {Platform.OS === 'web'
             ? 'Allow camera access using the camera icon in your browser address bar, then press Try Again. The page must be served over HTTPS or localhost.'
             : 'Enable camera access for this app in your device Settings, then press Try Again.'}
         </Text>
-        <Pressable accessibilityRole="button" style={styles.button} onPress={tryAgain}>
-          <Text style={styles.buttonText}>Try Again</Text>
-        </Pressable>
-        {Platform.OS !== 'web' && (
-          <Pressable accessibilityRole="button" style={styles.buttonSecondary} onPress={() => Linking.openSettings()}>
-            <Text style={styles.buttonText}>Open Settings</Text>
-          </Pressable>
-        )}
+        <View style={styles.buttons}>
+          <Button label="Try Again" icon="rotate-ccw" tone="dark" onPress={tryAgain} />
+          {Platform.OS !== 'web' && (
+            <Button label="Open Settings" icon="settings" variant="accent" tone="dark" onPress={() => Linking.openSettings()} />
+          )}
+        </View>
       </View>
     );
   }
@@ -180,15 +196,16 @@ function LiveFeed({ cameraRef, onReadyChange, source: _source, onChoosePhoto: _a
   if (noCamera || mountError) {
     return (
       <View style={styles.center}>
+        <View style={styles.heroIcon}>
+          <Icon name="camera-off" size={22} color={colors.onAccent} />
+        </View>
         <Text style={styles.title}>{noCamera ? 'No camera found' : 'Camera unavailable'}</Text>
         <Text style={styles.body}>
           {noCamera
             ? 'This device has no camera we can use. Connect a camera and press Try Again.'
             : `The camera could not start. It may be in use by another app. (${mountError})`}
         </Text>
-        <Pressable accessibilityRole="button" style={styles.button} onPress={tryAgain}>
-          <Text style={styles.buttonText}>Try Again</Text>
-        </Pressable>
+        <Button label="Try Again" icon="rotate-ccw" tone="dark" onPress={tryAgain} />
       </View>
     );
   }
@@ -218,17 +235,26 @@ function LiveFeed({ cameraRef, onReadyChange, source: _source, onChoosePhoto: _a
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
-  title: { color: colors.text, fontSize: 20, fontWeight: '700', textAlign: 'center' },
-  body: { color: colors.textMuted, fontSize: 15, textAlign: 'center', maxWidth: 420 },
-  button: { backgroundColor: colors.primary, paddingHorizontal: 24, paddingVertical: 12, borderRadius: rounded.sm },
-  buttonSecondary: { backgroundColor: colors.surfaceRaised, paddingHorizontal: 24, paddingVertical: 12, borderRadius: rounded.sm },
-  buttonText: { color: colors.onPrimary, fontWeight: '600', fontSize: 16 },
+  // Bottom padding keeps the buttons clear of the source switch at the bottom of the card.
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl, paddingBottom: 64, gap: spacing.md },
+  title: { ...type.title, fontSize: 20, lineHeight: 26, color: colors.onMedia, textAlign: 'center' },
+  body: { ...type.body, color: colors.onMediaMuted, textAlign: 'center', maxWidth: 420 },
+  heroIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+    transform: [{ rotate: '-8deg' }],
+  },
+  buttons: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.md, marginTop: spacing.sm },
   unmirror: { transform: [{ scaleX: -1 }] },
-  toggle: { position: 'absolute', top: 12, right: 12, backgroundColor: colors.overlayScrim, borderRadius: rounded.sm, paddingHorizontal: 10, paddingVertical: 6 },
+  toggle: { position: 'absolute', top: spacing.md, right: spacing.md },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6 },
+  chipText: { ...type.label, color: colors.onMedia },
+  pressed: { opacity: 0.7 },
   // Explicit size: with only absoluteFill, react-native-web sizes the image to the photo's own pixel size.
   photo: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
-  badge: { position: 'absolute', top: 12, left: 12, backgroundColor: colors.marking, borderRadius: rounded.none, paddingHorizontal: 8, paddingVertical: 4 },
-  badgeText: { color: colors.onMarking, fontSize: 11, fontWeight: '700', letterSpacing: 1 },
-  toggleText: { color: colors.text, fontSize: 13, fontWeight: '600' },
+  badge: { position: 'absolute', top: spacing.md, left: spacing.md },
 });

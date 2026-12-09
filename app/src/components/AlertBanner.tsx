@@ -1,41 +1,36 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { LotAlert } from '../hooks/useLotAlerts';
-import { colors } from '../theme';
+import { colors, floatShadow, rounded, spacing, type } from '../theme';
+import { Icon } from './Icon';
 
-/** Short banner over the top of the screen for "lot full" / "spot opened" events. */
-export function AlertBanner({ alert }: { alert: LotAlert | null }) {
+/** Short toast near the top of the screen for "lot full" / "spot opened" events (DESIGN.md: Alert toast). */
+export function AlertBanner({ alert, top = 56 }: { alert: LotAlert | null; top?: number }) {
   if (!alert) return null;
   return (
-    <View style={styles.wrap} pointerEvents="none">
+    <View style={[styles.wrap, { top }]} pointerEvents="none">
       <View
-        style={[styles.banner, alert.kind === 'full' ? styles.full : styles.opened]}
+        style={[styles.toast, { backgroundColor: alert.kind === 'full' ? colors.occupied : colors.free }]}
         accessibilityRole="alert"
         accessibilityLiveRegion="assertive"
       >
-        <Text style={[styles.text, alert.kind === 'full' ? styles.textOnFull : styles.textOnOpened]}>
-          {alert.kind === 'full' ? '⛔ ' : '✓ '}
-          {alert.text}
-        </Text>
+        <Icon name={alert.kind === 'full' ? 'alert-octagon' : 'check-circle'} size={18} color={colors.onPrimary} />
+        <Text style={styles.text}>{alert.text}</Text>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', top: 56, left: 0, right: 0, alignItems: 'center', zIndex: 5 },
-  banner: {
-    paddingHorizontal: 16,
+  wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 5 },
+  toast: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg + 2,
     paddingVertical: 10,
     maxWidth: '90%',
-    shadowColor: '#000',
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 6,
+    borderRadius: rounded.pill,
+    ...floatShadow,
   },
-  full: { backgroundColor: colors.occupied },
-  opened: { backgroundColor: colors.free },
-  text: { fontWeight: '700', fontSize: 15 },
-  textOnFull: { color: colors.onPrimary },
-  textOnOpened: { color: colors.asphalt },
+  text: { ...type.label, fontSize: 15, lineHeight: 20, color: colors.onPrimary },
 });

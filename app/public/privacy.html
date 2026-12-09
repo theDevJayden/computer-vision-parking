@@ -3,38 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy Policy · Parking Spot Monitor</title>
+<title>Privacy Policy · ReadyToPark</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  /* Tokens from DESIGN.md (Lot Signage). */
+  /* Tokens from DESIGN.md (Bento Light). */
   :root {
-    --asphalt: #14161A; --surface: #1D2025; --line: #353A41;
-    --text: #F3F2EE; --text-muted: #A4A8AF; --primary: #1F6FEB; --on-primary: #FFFFFF; --marking: #FFC629;
+    --canvas: #F2F4F7; --surface: #FFFFFF; --surface-muted: #F2F4F7; --line: #E4E7EC;
+    --text: #101828; --text-muted: #475467; --primary: #1F6FEB; --on-primary: #FFFFFF;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--asphalt); color: var(--text); font: 400 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+  body { margin: 0; background: var(--canvas); color: var(--text); font: 500 15px/1.6 "Plus Jakarta Sans", system-ui, sans-serif; }
+  main { max-width: 720px; margin: 24px auto; padding: 32px 24px 48px; background: var(--surface); border-radius: 24px;
+         box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 4px 14px rgba(16,24,40,0.06); }
+  @media (max-width: 760px) { main { margin: 12px; } }
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
-  .mark { width: 36px; height: 36px; background: var(--primary); border: 2px solid var(--on-primary); border-radius: 3px;
-          display: grid; place-items: center; font: 600 26px/1 "Barlow Condensed", sans-serif; color: var(--on-primary); }
-  h1, h2 { font-family: "Barlow Condensed", sans-serif; font-weight: 800; letter-spacing: 0.02em; margin: 0; }
-  h1 { font-size: 34px; }
-  h2 { font-size: 22px; font-weight: 600; letter-spacing: 0.04em; margin: 32px 0 8px; padding-left: 12px; border-left: 4px solid var(--marking); }
+  .mark { width: 36px; height: 36px; flex: none; display: block; }
+  h1, h2 { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800; margin: 0; }
+  h1 { font-size: 28px; letter-spacing: -0.02em; }
+  h2 { font-size: 17px; font-weight: 700; margin: 28px 0 8px; }
   p, li { color: var(--text); }
   .muted { color: var(--text-muted); }
   ul { padding-left: 20px; }
-  section.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin-top: 24px; }
-  code { background: var(--surface); padding: 1px 5px; border-radius: 3px; }
+  section.summary { background: var(--surface-muted); border-radius: 16px; padding: 12px 16px; margin-top: 24px; }
+  code { background: var(--surface-muted); padding: 1px 5px; border-radius: 6px; }
 </style>
 </head>
 <body>
 <main>
-  <header><div class="mark" aria-hidden="true">P</div><h1>Privacy Policy</h1></header>
-  <p class="muted">Parking Spot Monitor · last updated 9 December 2026</p>
+  <header><svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="284" fill="#1F6FEB"/><path d="M386.7 743V333H544.1Q586.4 333 619.2 347.9Q651.9 362.7 670.6 391.9Q689.3 421.1 689.3 464Q689.3 505.8 670.4 535Q651.4 564.1 618.6 579.3Q585.9 594.4 544.1 594.4H472V743ZM472 520.1H544.6Q562.8 520.1 576 513Q589.2 505.8 596.6 493.1Q604 480.5 604 464Q604 446.9 596.6 434.3Q589.2 421.6 576 414.4Q562.8 407.3 544.6 407.3H472Z" fill="#101828"/><path d="M360.7 717V307H518.1Q560.4 307 593.2 321.9Q625.9 336.7 644.6 365.9Q663.3 395.1 663.3 438Q663.3 479.8 644.4 509Q625.4 538.1 592.6 553.3Q559.9 568.4 518.1 568.4H446V717ZM446 494.1H518.6Q536.8 494.1 550 487Q563.2 479.8 570.6 467.1Q578 454.5 578 438Q578 420.9 570.6 408.3Q563.2 395.6 550 388.4Q536.8 381.3 518.6 381.3H446Z" fill="#FFFFFF"/><path d="M362 212L212 212L212 362M362 812L212 812L212 662M662 212L812 212L812 362M662 812L812 812L812 662" fill="none" stroke="#D4F25A" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Privacy Policy</h1></header>
+  <p class="muted">ReadyToPark · last updated 9 December 2026</p>
 
-  <p>Parking Spot Monitor is a student project for a Computer Vision course at BINUS University. It counts free parking
+  <p>ReadyToPark (Parking Spot Monitor) is a student project for a Computer Vision course at BINUS University. It counts free parking
   spots in a photo of a parking lot. This page explains what the app does with your data.</p>
 
   <h2>What the app sends</h2>
@@ -69,7 +70,7 @@
   <p>The app is not aimed at children and does not knowingly collect any personal information.</p>
 
   <h2>Contact</h2>
-  <p>Questions about this policy: <a href="mailto:CONTACT_EMAIL" style="color: var(--marking)">CONTACT_EMAIL</a>.</p>
+  <p>Questions about this policy: <a href="mailto:CONTACT_EMAIL" style="color: var(--primary)">CONTACT_EMAIL</a>.</p>
 
   <section class="summary" lang="id">
     <h2 style="margin-top: 8px">Ringkasan (Bahasa Indonesia)</h2>

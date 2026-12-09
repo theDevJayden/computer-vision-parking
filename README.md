@@ -1,4 +1,4 @@
-# Parking Spot Monitor
+# ReadyToPark: Parking Spot Monitor
 
 Single-screen Expo app (web, iOS, Android) that shows a live camera feed and how many parking spots are available.
 
@@ -12,7 +12,7 @@ Demo mode (`EXPO_PUBLIC_DEMO_IMAGE=true`): a photo of the Binus outdoor lot take
 
 | Phone | Phone, spot A6 selected | Sign mode |
 |---|---|---|
-| ![Phone layout](docs/screenshots/phone.jpg) | ![Zone summary and spot list with A6 selected](docs/screenshots/phone-spot-list.jpg) | ![Full-screen sign mode](docs/screenshots/sign-mode.jpg) |
+| ![Phone layout](docs/screenshots/phone.jpg) | ![Zone summary and spot list with C04 selected](docs/screenshots/phone-spot-list.jpg) | ![Full-screen sign mode](docs/screenshots/sign-mode.jpg) |
 
 The counts in the screenshots come from the mock service, not a model. It starts from what the photo shows and flips one spot at a time, so one box can disagree with the photo.
 

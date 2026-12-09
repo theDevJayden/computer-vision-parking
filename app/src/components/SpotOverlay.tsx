@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import type { Spot } from '../services/DetectionService';
-import { colors } from '../theme';
+import { colors, type } from '../theme';
 
 interface Props {
   spots: Spot[];
@@ -17,7 +17,7 @@ interface Props {
 /**
  * Draws a box per spot over the feed. Free spots are filled green with a check so they stand out
  * (and do not rely on colour alone); occupied spots are a thin red outline; the selected spot gets
- * a thick marking-yellow border (DESIGN.md: Overlay box).
+ * a thick white border (DESIGN.md: Overlay box).
  * Box coordinates are normalized to the uploaded frame, and the preview fills its area like
  * CSS `object-fit: cover`, so the same cover crop is applied here.
  */
@@ -75,10 +75,10 @@ export function SpotOverlay({ spots, frameSize, dimmed, fit = 'cover', selectedI
 }
 
 const styles = StyleSheet.create({
-  box: { position: 'absolute' },
-  free: { borderWidth: 2, borderColor: colors.free, backgroundColor: colors.freeFill },
-  occupied: { borderWidth: 1, borderColor: colors.occupied },
-  selected: { borderWidth: 3, borderColor: colors.marking },
-  label: { color: colors.text, fontSize: 10, fontWeight: '700', padding: 2, textShadowColor: '#000', textShadowRadius: 2 },
+  box: { position: 'absolute', borderRadius: 6 },
+  free: { borderWidth: 2, borderColor: colors.freeBright, backgroundColor: colors.freeFill },
+  occupied: { borderWidth: 1.5, borderColor: colors.occupiedBright },
+  selected: { borderWidth: 3, borderColor: colors.glassSelected },
+  label: { ...type.label, fontSize: 10, lineHeight: 13, color: colors.onMedia, padding: 2, textShadowColor: colors.media, textShadowRadius: 3 },
   dim: { opacity: 0.35 },
 });

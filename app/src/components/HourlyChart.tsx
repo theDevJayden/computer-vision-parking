@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { HourStat } from '../hooks/useOccupancyHistory';
-import { colors } from '../theme';
+import { colors, rounded, spacing, type } from '../theme';
 import { SectionLabel } from './SectionLabel';
 
 interface Props {
@@ -32,7 +32,9 @@ export function HourlyChart({ stats, demo = false }: Props) {
 
   return (
     <View style={styles.wrap} accessible accessibilityLabel={`Free spots per hour. ${summary}`}>
-      <SectionLabel right={demo ? <Text style={styles.demo}>demo data</Text> : undefined}>Free spots today</SectionLabel>
+      <SectionLabel icon="bar-chart-2" right={demo ? <Text style={styles.demo}>demo data</Text> : undefined}>
+        Free spots today
+      </SectionLabel>
       <View style={styles.chart}>
         {hours.map((h) => {
           const s = byHour.get(h);
@@ -63,14 +65,14 @@ export function HourlyChart({ stats, demo = false }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { width: '100%', gap: 8 },
-  demo: { color: colors.textFaint, fontSize: 11, fontStyle: 'italic' },
-  chart: { flexDirection: 'row', alignItems: 'flex-end', height: 76, gap: 3 },
-  col: { flex: 1, alignItems: 'center', gap: 2 },
-  track: { width: '100%', height: 60, justifyContent: 'flex-end' },
-  bar: { width: '100%', backgroundColor: colors.free, opacity: 0.7 },
+  wrap: { width: '100%', gap: spacing.md },
+  demo: { ...type.label, fontSize: 12, color: colors.textMuted, backgroundColor: colors.surfaceMuted, borderRadius: rounded.pill, paddingHorizontal: spacing.sm, paddingVertical: 2 },
+  chart: { flexDirection: 'row', alignItems: 'flex-end', height: 104, gap: 4 },
+  col: { flex: 1, alignItems: 'center', gap: spacing.xs },
+  track: { width: '100%', height: 84, justifyContent: 'flex-end', backgroundColor: colors.surfaceMuted, borderRadius: 6, overflow: 'hidden' },
+  bar: { width: '100%', backgroundColor: colors.primary, opacity: 0.35, borderRadius: 6 },
   barBusiest: { backgroundColor: colors.low, opacity: 1 },
   barNow: { opacity: 1 },
-  hour: { color: colors.textFaint, fontSize: 10, height: 12, fontVariant: ['tabular-nums'] },
-  summary: { color: colors.textMuted, fontSize: 13 },
+  hour: { ...type.data, fontSize: 11, lineHeight: 14, color: colors.textMuted, height: 14 },
+  summary: { ...type.body, color: colors.textMuted },
 });

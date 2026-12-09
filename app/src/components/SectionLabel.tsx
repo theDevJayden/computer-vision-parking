@@ -1,12 +1,19 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, spacing, type } from '../theme';
+import { Icon, type IconName } from './Icon';
 
-/** Uppercase section label with a short marking-yellow tick before it (DESIGN.md: Section label). */
-export function SectionLabel({ children, right }: { children: string; right?: React.ReactNode }) {
+/** Card heading with a round icon badge, and optional content on the right (DESIGN.md: Components). */
+export function SectionLabel({ children, icon, right }: { children: string; icon?: IconName; right?: React.ReactNode }) {
   return (
     <View style={styles.row}>
-      <View style={styles.tick} />
-      <Text style={styles.text}>{children}</Text>
+      {icon && (
+        <View style={styles.badge}>
+          <Icon name={icon} size={15} color={colors.primary} />
+        </View>
+      )}
+      <Text style={styles.text} accessibilityRole="header">
+        {children}
+      </Text>
       <View style={styles.spacer} />
       {right}
     </View>
@@ -14,8 +21,8 @@ export function SectionLabel({ children, right }: { children: string; right?: Re
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  tick: { width: 12, height: 3, backgroundColor: colors.marking },
-  text: { ...type.label, color: colors.textMuted },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 2 },
+  badge: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  text: { ...type.title, color: colors.text },
   spacer: { flex: 1 },
 });

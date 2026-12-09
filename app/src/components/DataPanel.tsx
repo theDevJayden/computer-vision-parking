@@ -1,11 +1,16 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { ConnectionStatus } from '../hooks/useDetectionLoop';
 import type { HourStat } from '../hooks/useOccupancyHistory';
 import type { SpotSince } from '../hooks/useSpotTimers';
 import type { DetectionResult } from '../services/DetectionService';
-import { LEVEL_COLOR, LEVEL_TEXT, levelOf } from '../utils/level';
+import { LEVEL_COLOR, LEVEL_SOFT, LEVEL_TEXT, levelOf } from '../utils/level';
 import { colors, rounded, spacing, type } from '../theme';
+import { Button } from './Button';
+import { Card } from './Card';
+import { Icon } from './Icon';
+import { Logo } from './Logo';
 import { HourlyChart } from './HourlyChart';
+import { RingGauge } from './RingGauge';
 import { SpotList } from './SpotList';
 
 interface Props {
@@ -22,6 +27,8 @@ interface Props {
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   onOpenSign: () => void;
+  /** Padding around the cards; the layout decides it. */
+  contentStyle?: StyleProp<ViewStyle>;
 }
 
 const CONNECTION_COLOR: Record<ConnectionStatus, string> = {
@@ -45,74 +52,85 @@ export function DataPanel(props: Props) {
   const { result, connection, lastUpdated, now, isStale, error } = props;
   const level = result ? levelOf(result) : null;
   const color = level ? LEVEL_COLOR[level] : colors.textFaint;
-  const pctOccupied = result && result.total > 0 ? Math.round((result.occupied / result.total) * 100) : null;
+  const occupiedShare = result && result.total > 0 ? result.occupied / result.total : null;
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.panel}>
+    <ScrollView style={styles.scroll} contentContainerStyle={[styles.panel, props.contentStyle]}>
       <View style={styles.header}>
-        <View style={styles.brand}>
-          <View style={styles.brandMark} accessibilityElementsHidden importantForAccessibility="no">
-            <Text style={styles.brandP}>P</Text>
-          </View>
+        <Logo size={36} />
+        <View style={styles.headerText}>
           <Text style={styles.brandName} accessibilityRole="header">
-            Parking Monitor
+            ReadyToPark
           </Text>
+          <View style={styles.connection} accessibilityLabel={`Connection: ${CONNECTION_TEXT[connection]}`}>
+            <View style={[styles.dot, { backgroundColor: CONNECTION_COLOR[connection] }]} />
+            <Text style={[styles.connectionText, { color: CONNECTION_COLOR[connection] }]}>{CONNECTION_TEXT[connection]}</Text>
+            <Text style={[styles.updated, isStale && styles.staleText]} numberOfLines={1}>
+              {isStale ? 'Stale data · ' : ''}
+              {lastUpdated ? `updated ${ago(now, lastUpdated)}` : 'no data yet'}
+            </Text>
+          </View>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Open full-screen sign mode"
-          onPress={props.onOpenSign}
-          style={({ pressed }) => [styles.signButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.signButtonText}>⛶ Sign</Text>
-        </Pressable>
+        <Button label="Sign" icon="maximize" variant="accent" size="sm" accessibilityLabel="Open full-screen sign mode" onPress={props.onOpenSign} />
       </View>
 
-      <View style={styles.connection} accessibilityLabel={`Connection: ${CONNECTION_TEXT[connection]}`}>
-        <View style={[styles.dot, { backgroundColor: CONNECTION_COLOR[connection] }]} />
-        <Text style={styles.connectionText}>{CONNECTION_TEXT[connection]}</Text>
-        <Text style={[styles.updated, isStale && styles.staleText]}>
-          {isStale ? 'Stale data · ' : ''}
-          {lastUpdated ? `updated ${ago(now, lastUpdated)}` : 'no data yet'}
-        </Text>
-      </View>
-
-      {connection !== 'live' && error ? (
-        <Text style={styles.error} numberOfLines={2}>
-          {error}
-        </Text>
-      ) : null}
-
-      <View style={styles.hero}>
-        <Text style={styles.heroLabel}>Spots free</Text>
-        <Text
-          style={[styles.available, { color }, isStale && styles.dim]}
-          accessibilityLiveRegion="polite"
-          accessibilityLabel={result ? `${result.available} parking spots available` : 'Waiting for data'}
-        >
-          {result ? result.available : '--'}
-        </Text>
-        <View style={[styles.statusTag, { backgroundColor: color }, isStale && styles.dim]}>
-          <Text style={styles.statusText}>{level ? LEVEL_TEXT[level] : 'Waiting for data'}</Text>
-        </View>
-      </View>
-
-      <View style={[styles.occupancy, isStale && styles.dim]}>
-        <View style={styles.barTrack}>
-          <View style={[styles.barFill, { width: `${pctOccupied ?? 0}%` }]} />
+      <Card>
+        <View style={styles.heroRow}>
+          <View style={[styles.heroMain, isStale && styles.dim]}>
+            <Text style={styles.heroLabel}>Spots free</Text>
+            <Text
+              style={[styles.available, { color }]}
+              accessibilityLiveRegion="polite"
+              accessibilityLabel={result ? `${result.available} parking spots available` : 'Waiting for data'}
+            >
+              {result ? result.available : '--'}
+            </Text>
+            <View style={[styles.statusPill, { backgroundColor: level ? LEVEL_SOFT[level] : colors.surfaceMuted }]}>
+              <View style={[styles.dot, { backgroundColor: color }]} />
+              <Text style={[styles.statusText, { color: level ? color : colors.textMuted }]}>
+                {level ? LEVEL_TEXT[level] : 'Waiting for data'}
+              </Text>
+            </View>
+          </View>
+          <View style={isStale && styles.dim}>
+            <RingGauge value={occupiedShare} color={color} />
+          </View>
         </View>
         <Text style={styles.stat}>
-          {result ? `${result.occupied} of ${result.total} occupied` : '-- of -- occupied'}
-          {pctOccupied !== null ? ` · ${pctOccupied}% full` : ''}
+          {result ? `${result.occupied} of ${result.total} spots occupied` : 'Waiting for the first photo'}
         </Text>
+        {connection !== 'live' && error ? (
+          <View style={styles.errorBox}>
+            <Text style={styles.error} numberOfLines={3}>
+              {error}
+            </Text>
+          </View>
+        ) : null}
+      </Card>
+
+      <View style={[styles.statRow, isStale && styles.dim]}>
+        <Card style={styles.statCard}>
+          <View style={styles.statLabel}>
+            <Icon name="x-circle" size={14} color={colors.occupied} />
+            <Text style={styles.heroLabel}>Occupied</Text>
+          </View>
+          <Text style={[styles.statNumber, { color: colors.occupied }]}>{result ? result.occupied : '--'}</Text>
+        </Card>
+        <Card style={styles.statCard}>
+          <View style={styles.statLabel}>
+            <Icon name="grid" size={14} color={colors.primary} />
+            <Text style={styles.heroLabel}>Total spots</Text>
+          </View>
+          <Text style={styles.statNumber}>{result ? result.total : '--'}</Text>
+        </Card>
       </View>
 
-      <View style={styles.section}>
+      <Card>
         <HourlyChart stats={props.history} demo={props.historyIsDemo} />
-      </View>
+      </Card>
 
       {result?.spots && result.spots.length > 0 ? (
-        <View style={[styles.section, isStale && styles.dim]}>
+        <View style={[styles.cards, isStale && styles.dim]}>
           <SpotList
             spots={result.spots}
             since={props.since}
@@ -127,54 +145,37 @@ export function DataPanel(props: Props) {
 }
 
 const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: colors.surface },
-  panel: { padding: spacing.lg, gap: spacing.md, flexGrow: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexShrink: 1 },
-  brandMark: {
-    width: 28,
-    height: 28,
-    borderRadius: rounded.sm,
-    backgroundColor: colors.primary,
-    borderWidth: 2,
-    borderColor: colors.onPrimary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  brandP: { ...type.title, fontSize: 20, lineHeight: 22, letterSpacing: 0, color: colors.onPrimary },
+  scroll: { flex: 1, backgroundColor: colors.canvas },
+  panel: { gap: spacing.md, flexGrow: 1 },
+  cards: { gap: spacing.md },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xs },
+  headerText: { flex: 1, gap: 2 },
   brandName: { ...type.title, color: colors.text },
-  signButton: {
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: rounded.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 6,
-  },
-  pressed: { backgroundColor: colors.surfaceRaised },
-  signButtonText: { color: colors.text, fontSize: 13, fontWeight: '600' },
-  connection: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-  dot: { width: 8, height: 8 },
-  connectionText: { color: colors.text, fontSize: 13, fontWeight: '600' },
-  updated: { color: colors.textMuted, fontSize: 12 },
-  staleText: { color: colors.low, fontWeight: '700' },
-  error: { color: colors.occupied, fontSize: 13 },
-  hero: {
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.lg,
-    backgroundColor: colors.asphalt,
-    borderLeftWidth: 4,
-    borderRightWidth: 4,
-    borderColor: colors.marking,
-  },
+  connection: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  connectionText: { ...type.label },
+  updated: { ...type.label, color: colors.textMuted, flexShrink: 1 },
+  staleText: { color: colors.low },
+  heroRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
+  heroMain: { gap: spacing.xs, flexShrink: 1 },
   heroLabel: { ...type.label, color: colors.textMuted },
   available: { ...type.display },
-  statusTag: { paddingHorizontal: spacing.md, paddingVertical: 6 },
-  statusText: { ...type.label, fontSize: 15, color: colors.onMarking },
-  occupancy: { gap: 6 },
-  barTrack: { height: 6, backgroundColor: colors.surfaceRaised, overflow: 'hidden' },
-  barFill: { height: '100%', backgroundColor: colors.textMuted },
-  stat: { color: colors.text, fontSize: 14, textAlign: 'center' },
+  statusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 6,
+    borderRadius: rounded.pill,
+    paddingHorizontal: 10,
+    paddingVertical: spacing.xs,
+  },
+  statusText: { ...type.label },
+  stat: { ...type.body, color: colors.textMuted },
+  errorBox: { backgroundColor: colors.occupiedSoft, borderRadius: rounded.md, padding: spacing.md },
+  error: { ...type.body, color: colors.occupied },
+  statRow: { flexDirection: 'row', gap: spacing.md },
+  statCard: { flex: 1, gap: spacing.xs },
+  statLabel: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  statNumber: { ...type.stat, color: colors.text },
   dim: { opacity: 0.4 },
-  section: { borderTopWidth: 1, borderTopColor: colors.line, paddingTop: spacing.md },
 });

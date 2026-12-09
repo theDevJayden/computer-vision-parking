@@ -2,6 +2,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Spot } from '../services/DetectionService';
 import type { SpotSince } from '../hooks/useSpotTimers';
 import { colors, rounded, spacing, type } from '../theme';
+import { LEVEL_COLOR, levelOfCounts } from '../utils/level';
+import { Card } from './Card';
+import { Icon } from './Icon';
 import { SectionLabel } from './SectionLabel';
 
 interface Props {
@@ -19,7 +22,7 @@ function duration(ms: number): string {
   return `${Math.floor(m / 60)}h ${m % 60}m`;
 }
 
-/** Free count per zone, then every spot (free first) with how long it has been in its status. */
+/** A card with the free count per zone, then a card with every spot (free first) and how long it has been in its status. */
 export function SpotList({ spots, since, now, selectedId, onSelect }: Props) {
   const zones = new Map<string, { free: number; total: number }>();
   for (const s of spots) {
@@ -36,89 +39,109 @@ export function SpotList({ spots, since, now, selectedId, onSelect }: Props) {
   );
 
   return (
-    <View style={styles.wrap}>
+    <>
       {zones.size > 0 && (
-        <>
-          <SectionLabel>By zone</SectionLabel>
+        <Card>
+          <SectionLabel icon="layers">By zone</SectionLabel>
           <View style={styles.zones}>
             {[...zones.entries()]
               .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
-              .map(([name, z]) => (
-                <View
-                  key={name}
-                  style={[styles.zone, z.free === 0 && styles.zoneFull]}
-                  accessibilityLabel={`Zone ${name}: ${z.free} of ${z.total} free`}
-                >
-                  <Text style={styles.zoneName}>{name}</Text>
-                  <Text style={[styles.zoneFree, z.free === 0 && styles.zoneFreeFull]}>{z.free}</Text>
-                  <Text style={styles.zoneTotal}>/{z.total}</Text>
-                </View>
-              ))}
+              .map(([name, z]) => {
+                const level = levelOfCounts(z.free, z.total);
+                return (
+                  <View
+                    key={name}
+                    style={[styles.zone, level === 'full' && styles.zoneFull]}
+                    accessibilityLabel={`Zone ${name}: ${z.free} of ${z.total} free`}
+                  >
+                    <View style={styles.zoneTop}>
+                      <Text style={styles.zoneName}>{name}</Text>
+                      <Text style={styles.zoneCount}>
+                        <Text style={[styles.zoneFree, { color: LEVEL_COLOR[level] }]}>{z.free}</Text>/{z.total}
+                      </Text>
+                    </View>
+                    <View style={styles.zoneTrack}>
+                      <View
+                        style={[styles.zoneFill, { width: `${z.total > 0 ? (z.free / z.total) * 100 : 0}%`, backgroundColor: LEVEL_COLOR[level] }]}
+                      />
+                    </View>
+                    <Text style={styles.zoneCaption}>free</Text>
+                  </View>
+                );
+              })}
           </View>
-        </>
+        </Card>
       )}
 
-      <View style={styles.gap} />
-      <SectionLabel>Spots</SectionLabel>
-      {sorted.map((s) => {
-        const free = s.status === 'free';
-        const selected = s.id === selectedId;
-        const t = since[s.id];
-        return (
-          <Pressable
-            key={s.id}
-            accessibilityRole="button"
-            accessibilityState={{ selected }}
-            accessibilityLabel={`Spot ${s.id}, ${free ? 'free' : 'occupied'}${t ? ` for ${duration(now - t)}` : ''}`}
-            onPress={() => onSelect(selected ? null : s.id)}
-            style={[styles.row, selected && styles.rowSelected]}
-          >
-            <View style={styles.bay}>
-              <Text style={styles.bayText}>{s.id}</Text>
-            </View>
-            <Text style={[styles.icon, free ? styles.free : styles.occupied]}>{free ? '✓' : '✕'}</Text>
-            <Text style={[styles.status, free ? styles.free : styles.occupied]}>{free ? 'Free' : 'Occupied'}</Text>
-            <Text style={styles.time}>{t ? duration(now - t) : ''}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
+      <Card style={styles.spotsCard}>
+        <SectionLabel icon="list">Spots</SectionLabel>
+        <View>
+          {sorted.map((s) => {
+            const free = s.status === 'free';
+            const selected = s.id === selectedId;
+            const t = since[s.id];
+            return (
+              <Pressable
+                key={s.id}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                accessibilityLabel={`Spot ${s.id}, ${free ? 'free' : 'occupied'}${t ? ` for ${duration(now - t)}` : ''}`}
+                onPress={() => onSelect(selected ? null : s.id)}
+                style={({ pressed }) => [styles.row, selected && styles.rowSelected, pressed && styles.pressed]}
+              >
+                <View style={[styles.bay, selected && styles.baySelected]}>
+                  <Text style={[styles.bayText, selected && styles.bayTextSelected]}>{s.id}</Text>
+                </View>
+                <View style={[styles.pill, { backgroundColor: free ? colors.freeSoft : colors.occupiedSoft }]}>
+                  <Icon name={free ? 'check' : 'x'} size={12} color={free ? colors.free : colors.occupied} />
+                  <Text style={[styles.pillText, { color: free ? colors.free : colors.occupied }]}>{free ? 'Free' : 'Occupied'}</Text>
+                </View>
+                <View style={styles.spacer} />
+                <Text style={styles.time}>{t ? duration(now - t) : ''}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Card>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { width: '100%', gap: spacing.xs },
-  gap: { height: spacing.sm },
-  zones: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: spacing.xs },
+  zones: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   zone: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
+    flexGrow: 1,
+    flexBasis: '45%',
     gap: 6,
-    backgroundColor: colors.surfaceRaised,
-    borderRadius: rounded.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 6,
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: rounded.md,
+    padding: spacing.md,
   },
-  zoneFull: { backgroundColor: colors.occupiedFill },
-  zoneName: { ...type.title, fontSize: 18, color: colors.text },
-  zoneFree: { ...type.title, fontSize: 22, color: colors.free },
-  zoneFreeFull: { color: colors.occupied },
-  zoneTotal: { color: colors.textFaint, fontSize: 12 },
+  zoneFull: { backgroundColor: colors.occupiedSoft },
+  zoneTop: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  zoneName: { ...type.stat, fontSize: 22, lineHeight: 26, color: colors.text },
+  zoneCount: { ...type.data, color: colors.textMuted },
+  zoneFree: { ...type.stat, fontSize: 18, lineHeight: 22 },
+  zoneTrack: { height: 6, borderRadius: 3, backgroundColor: colors.surface, overflow: 'hidden' },
+  zoneFill: { height: '100%', borderRadius: 3 },
+  zoneCaption: { ...type.label, fontSize: 12, lineHeight: 16, color: colors.textMuted },
+  spotsCard: { gap: spacing.sm },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingVertical: 5,
+    gap: spacing.md,
+    paddingVertical: 6,
     paddingHorizontal: spacing.sm,
-    borderLeftWidth: 3,
-    borderLeftColor: 'transparent',
+    borderRadius: rounded.sm,
   },
-  rowSelected: { borderLeftColor: colors.marking, backgroundColor: colors.surfaceRaised },
-  bay: { width: 44, paddingVertical: 2, backgroundColor: colors.asphalt, borderWidth: 1, borderColor: colors.line, alignItems: 'center' },
-  bayText: { ...type.data, color: colors.marking },
-  icon: { width: 14, textAlign: 'center', fontWeight: '800' },
-  status: { flex: 1, fontSize: 14 },
-  free: { color: colors.free },
-  occupied: { color: colors.occupied },
-  time: { ...type.data, fontWeight: '400', color: colors.textMuted },
+  rowSelected: { backgroundColor: colors.primarySoft },
+  pressed: { opacity: 0.7 },
+  bay: { minWidth: 48, paddingVertical: 4, paddingHorizontal: 6, backgroundColor: colors.surfaceMuted, borderRadius: rounded.sm, alignItems: 'center' },
+  baySelected: { backgroundColor: colors.primary },
+  bayText: { ...type.data, color: colors.text },
+  bayTextSelected: { color: colors.onPrimary },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: rounded.pill, paddingHorizontal: 10, paddingVertical: 3 },
+  pillText: { ...type.label, fontSize: 12, lineHeight: 16 },
+  spacer: { flex: 1 },
+  time: { ...type.data, color: colors.textMuted },
 });
