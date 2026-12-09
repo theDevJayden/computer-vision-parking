@@ -23,7 +23,7 @@
       "env": {
         "EXPO_PUBLIC_USE_MOCK": "false",
         "EXPO_PUBLIC_API_FORMAT": "parkir",
-        "EXPO_PUBLIC_API_BASE_URL": "https://REPLACE-WITH-MODEL-SERVER.vercel.app",
+        "EXPO_PUBLIC_API_BASE_URL": "https://model-swart-rho.vercel.app",
         "EXPO_PUBLIC_FRAME_INTERVAL_MS": "15000",
         "EXPO_PUBLIC_REQUEST_TIMEOUT_MS": "30000",
         "EXPO_PUBLIC_STALE_TIMEOUT_MS": "60000"
@@ -35,7 +35,7 @@
       "env": {
         "EXPO_PUBLIC_USE_MOCK": "false",
         "EXPO_PUBLIC_API_FORMAT": "parkir",
-        "EXPO_PUBLIC_API_BASE_URL": "https://REPLACE-WITH-MODEL-SERVER.vercel.app",
+        "EXPO_PUBLIC_API_BASE_URL": "https://model-swart-rho.vercel.app",
         "EXPO_PUBLIC_FRAME_INTERVAL_MS": "15000",
         "EXPO_PUBLIC_REQUEST_TIMEOUT_MS": "30000",
         "EXPO_PUBLIC_STALE_TIMEOUT_MS": "60000"
