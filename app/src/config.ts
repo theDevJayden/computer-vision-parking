@@ -20,9 +20,9 @@ export const config = {
   /** No fresh data for this long => show "Stale data". */
   staleTimeoutMs: num(process.env.EXPO_PUBLIC_STALE_TIMEOUT_MS, 10000),
   /** A capture + detect that takes longer than this counts as a failure, so a hung request cannot freeze the loop. */
-  requestTimeoutMs: num(process.env.EXPO_PUBLIC_REQUEST_TIMEOUT_MS, 8000),
-  /** Frames are downscaled to this width (px) before upload. */
-  maxFrameWidth: num(process.env.EXPO_PUBLIC_MAX_FRAME_WIDTH, 640),
+  requestTimeoutMs: num(process.env.EXPO_PUBLIC_REQUEST_TIMEOUT_MS, 30000),
+  /** Frames are downscaled to this width (px) before upload. The model crops the front row and needs the detail. */
+  maxFrameWidth: num(process.env.EXPO_PUBLIC_MAX_FRAME_WIDTH, 2000),
   /** Retry backoff: base * 2^(failures-1), capped. */
   backoffBaseMs: 1000,
   backoffMaxMs: 15000,

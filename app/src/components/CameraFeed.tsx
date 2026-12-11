@@ -74,7 +74,7 @@ function PhotoFeed({ source, onChoosePhoto, onUseDemo, cameraRef: _cameraRef, on
       <View style={styles.center}>
         <Text style={styles.title}>Choose a photo of the lot</Text>
         <Text style={styles.body}>
-          The photo is checked once per second, like the camera. The model only knows the lot views in its reference photos.
+          The photo is checked once per second, like the camera. Only the front row of the lot is counted.
         </Text>
         <Pressable accessibilityRole="button" style={styles.button} onPress={onChoosePhoto}>
           <Text style={styles.buttonText}>Choose photo</Text>

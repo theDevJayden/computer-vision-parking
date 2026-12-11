@@ -74,16 +74,16 @@ The switch at the bottom-left of the feed picks the source:
 
 ## Use the real model
 
-The model in `model/` is Python, so it runs as a small server and the app calls it.
+The model in `model/` (`best.pt`, YOLO11) is Python, so it runs as a small server and the app calls it. It only detects the **front row** of cars and empty spots; rows behind are ignored.
 
-1. Start the server (Python 3.11 or newer):
+1. Start the server (Python 3.10 to 3.12; the install includes PyTorch, so it is large):
 
 ```
 cd model
 python -m venv .venv
 .venv\Scriptsctivate          # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python api.py                   # http://0.0.0.0:8000, POST /deteksi
+python api.py                   # FastAPI on http://0.0.0.0:8000 (check: /cek, try a photo: /docs)
 ```
 
 2. Point the app at it in `app/.env`, then restart `npx expo start`:
@@ -95,9 +95,11 @@ EXPO_PUBLIC_API_BASE_URL=http://localhost:8000
 
 - On a phone use the PC's Wi-Fi address instead of `localhost` (e.g. `http://192.168.1.20:8000`), on the same Wi-Fi, and allow Python through the Windows firewall.
 - To test without a camera, switch to **Photo** in the app and choose a photo of the lot (or press **Use demo photo**).
-- The model matches each frame to reference photos of the lot, so it only works from those camera positions. Other views get "Sudut foto tidak dikenali".
-- One detection takes about 1 s. If it is slower on your PC, raise `EXPO_PUBLIC_REQUEST_TIMEOUT_MS`.
+- The first start downloads `yolo11l.pt` (about 50 MB). The server uses it to find the front row in each photo, then runs `best.pt` on that strip only.
+- If the camera never moves, set `ROI_TETAP` in `model/api.py` (for example `(0.50, 0.70)`, as fractions of the photo height). It is faster and steadier, and `yolo11l.pt` is not needed.
+- Detection runs on the CPU and takes a few seconds on a laptop. If it times out, raise `EXPO_PUBLIC_REQUEST_TIMEOUT_MS`.
 - `api.py` allows cross-origin requests (CORS) so the web version can read its reply; see DECISIONS.md item 38.
+- The server follows `Rencana_App_Expo_Deteksi_Parkir.md` (section 3). Its section 8 lists common problems.
 
 ## Build an Android APK
 
@@ -138,8 +140,8 @@ The mock detection service is the default, so no server is needed. To change set
 | `EXPO_PUBLIC_API_FORMAT` | `parkir` | `parkir` = the model in `model/` (`POST /deteksi`); `standard` = the PRD contract (`POST /detect`) |
 | `EXPO_PUBLIC_FRAME_INTERVAL_MS` | `1000` | Wait between detections |
 | `EXPO_PUBLIC_STALE_TIMEOUT_MS` | `10000` | Show "Stale data" after this long without a result |
-| `EXPO_PUBLIC_REQUEST_TIMEOUT_MS` | `8000` | Give up on one capture + detect after this long |
-| `EXPO_PUBLIC_MAX_FRAME_WIDTH` | `640` | Frames are resized to this width before upload |
+| `EXPO_PUBLIC_REQUEST_TIMEOUT_MS` | `30000` | Give up on one capture + detect after this long |
+| `EXPO_PUBLIC_MAX_FRAME_WIDTH` | `2000` | Frames are resized to this width before upload |
 
 ## Checks
 
@@ -152,4 +154,4 @@ npx expo-doctor       # dependency check
 ## Layout
 
 - `app/` Expo app
-- `model/` the parking model (`model_parkir.joblib`) and its Flask server `api.py`
+- `model/` the parking model (`best.pt`) and its FastAPI server `api.py` (`parkir.py` belongs to the old model and is no longer used)

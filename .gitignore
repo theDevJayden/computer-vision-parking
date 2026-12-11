@@ -45,3 +45,6 @@ yarn-error.*
 __pycache__/
 *.pyc
 .venv/
+
+# Helper weights downloaded automatically by model/api.py
+model/yolo11l.pt

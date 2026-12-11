@@ -4,7 +4,7 @@ import type { Frame } from './DetectionService';
 /**
  * Uploads one frame as multipart/form-data under `field` and returns the parsed JSON body.
  * Shared by the HTTP services so they differ only in endpoint, field name and response format.
- * A non-2xx reply throws; if the body is JSON like { error: "..." } that message is used.
+ * A non-2xx reply throws; if the body is JSON like { error: "..." } or { detail: "..." } that message is used.
  */
 export async function postFrame(url: string, field: string, frame: Frame, signal?: AbortSignal): Promise<unknown> {
   const form = new FormData();
@@ -25,7 +25,8 @@ export async function postFrame(url: string, field: string, frame: Frame, signal
     throw new Error('Invalid response: not JSON');
   }
   if (!res.ok) {
-    const message = (json as { error?: unknown } | null)?.error;
+    const body = json as { error?: unknown; detail?: unknown } | null;
+    const message = body?.error ?? body?.detail; // `detail` is FastAPI's field
     throw new Error(typeof message === 'string' && message ? message : `Server error: HTTP ${res.status}`);
   }
   return json;
